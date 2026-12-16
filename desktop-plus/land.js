@@ -4,7 +4,7 @@ const settings=JSON.parse(localStorage.listenLand||'{"mode":"light","hidden":[],
 const media=matchMedia('(prefers-color-scheme: dark)')
 const panel=document.createElement('dialog')
 panel.id='landPanel'
-panel.innerHTML='<button style="float:right" id="landClose">完成</button><h2>听屿 · 外观与菜单</h2><h3>主题</h3><div class="line"><button data-m="light">浅色</button><button data-m="dark">深色</button><button data-m="auto">跟随系统</button></div><h3>自定义背景</h3><input type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="choosePic">选择图片</button> <button id="clearPic">清除背景</button><label>遮罩浓度<input type="range" min="15" max="98"><span></span></label><h3>侧栏菜单</h3><div id="landMenus"></div><button id="resetLand" style="margin-top:14px">恢复默认菜单</button><small>听屿 · 基于 Any Listen 个人定制，保留上游许可与署名。</small>'
+panel.innerHTML='<button style="float:right" id="landClose">完成</button><h2>听屿 · 外观与菜单</h2><h3>主题</h3><div class="line"><button data-m="light">浅色</button><button data-m="dark">深色</button><button data-m="auto">跟随系统</button></div><h3>自定义背景</h3><input type="file" accept="image/png,image/jpeg,image/webp" hidden><button id="choosePic">选择图片</button> <button id="clearPic">清除背景</button><label>遮罩浓度<input type="range" min="15" max="98"><span></span></label><h3>侧栏菜单</h3><div id="landMenus"></div><button id="resetLand" style="margin-top:14px">恢复默认菜单</button>'
 document.body.append(panel)
 const range=panel.querySelector('[type=range]'),file=panel.querySelector('[type=file]')
 const palettes=[
