@@ -1,0 +1,265 @@
+<!doctype html><meta charset=utf-8><title>听屿 · 音乐空间</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101917;color:#ecf5ea;font:15px "Microsoft Yahei"}aside,footer{position:fixed;background:#162320}aside{width:215px;padding:28px 15px;inset:0 auto 94px 0;overflow:auto}main{margin-left:215px;padding:30px 5% 120px}h2{margin:0 14px 30px;color:#bdf3c8}button,input{font:inherit;border:none;border-radius:10px;color:inherit;background:#263934;padding:10px 15px}button{cursor:pointer}aside button{display:block;width:100%;background:none;text-align:left;margin:3px 0}button:hover,.active{background:#38594d}small,p,em{color:#99b4a8;font-style:normal}small{float:right}input{width:60%;outline-color:#bdf3c8}header{margin:24px 0;background:repeating-radial-gradient(circle at 86% 135%,transparent 0 9px,#b5ffcb30 10px 11px),linear-gradient(115deg,#28493d,#427565);border-radius:20px;padding:26px 32px}h1{margin:0 0 10px}header button,form button{background:#bdf3c8;color:#123b2c}section div{display:grid;grid-template-columns:42px 1.6fr 1fr 108px 50px;align-items:center;padding:9px;border-bottom:1px solid #23342f;cursor:pointer;gap:8px}section div:hover{background:#20372f}section button{background:none;color:#bdf3c8;font-size:20px;padding:5px}footer{inset:auto 0 0;height:94px;display:flex;align-items:center;gap:10px;padding:0 3%;border-top:1px solid #335146}footer article{width:30%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}audio{flex:1;min-width:250px}footer p{font-size:12px;margin:6px 0 0}#info{font-size:13px}
+</style>
+<aside><h2><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-audio-lines"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M2 10v3" />
+  <path d="M6 6v11" />
+  <path d="M10 3v18" />
+  <path d="M14 8v7" />
+  <path d="M18 5v13" />
+  <path d="M22 10v3" />
+</svg>
+ 听屿</h2><button id="manage"><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-settings-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M14 17H5" />
+  <path d="M19 7h-9" />
+  <circle cx="17" cy="17" r="3" />
+  <circle cx="7" cy="7" r="3" />
+</svg>
+音源管理</button><button id="history"><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-history"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <path d="M3 3v5h5" />
+  <path d="M12 7v5l4 2" />
+</svg>
+播放历史</button><nav></nav></aside>
+<style>dialog{width:min(700px,92vw);background:#162823;color:white;border:1px solid #496759;border-radius:20px;padding:28px}dialog::backdrop{background:#050c0bcc}dialog article{border-top:1px solid #365046;padding:16px 0}dialog article button,#close{float:right;margin-left:6px}dialog p{font-size:13px}#check{background:#bdf3c8;color:#123b2c}</style>
+<dialog><button id="close">关闭</button><h2>音源管理</h2><p>每天自动检测搜索接口，优先使用响应快的歌曲源。试听和电台排在最后。</p><div id="cards"></div><p id="stamp"></p><button id="check">检测并更新</button></dialog><style>body{background:#f7f8fc;color:#232435;user-select:none;font-size:14px}aside{background:#edeef6;bottom:100px;padding:17px 14px;width:198px}h2{color:#302b49;display:flex;align-items:center;gap:12px;font-size:21px;margin:0 10px 28px}svg{width:18px;height:18px;vertical-align:middle}aside svg{margin-right:12px}h2 svg{background:#7057ec;color:white;padding:6px;width:34px;height:34px;border-radius:11px;margin:0}nav{border-top:1px solid #dedeea;margin-top:16px;padding-top:12px}button{background:transparent;color:#53536b}button:hover,.active,section div:hover,.current{background:#e8e4fc;color:#6447dc}small,p,em,i,footer{color:#797b90;font-style:normal}main{margin-left:198px;padding:0 32px 130px}.drag{position:fixed;top:0;left:198px;right:0;height:49px;-webkit-app-region:drag;background:#f7f8fc;z-index:1}form{position:sticky;top:6px;z-index:2;width:60%;display:flex;gap:8px}form input{width:75%;padding:9px 16px;border-radius:22px;background:#eaeaf3}form button{white-space:nowrap;background:#f7f8fc;color:#6852d7}header{margin:26px 0 8px;background:repeating-radial-gradient(ellipse at 86% 140%,transparent 0 10px,#ffffff30 11px 12px),linear-gradient(118deg,#443890,#856cea 65%,#e9acd3);color:white;padding:22px 30px}header p{color:#eeeafa}header button,#check{background:white;color:#5742c5;border-radius:30px}section div,.columns{display:grid;grid-template-columns:32px 2fr 1.1fr 1.2fr 88px 54px 38px;gap:8px;border-color:#e8e9f0;padding:7px 10px}.columns{padding:14px 10px;font-size:12px}section span,section em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}section img{width:39px;height:39px;object-fit:cover;border-radius:7px;vertical-align:middle;margin-right:12px}section button{color:#9175e8}footer{height:100px;background:white;border-color:#e6e7ef;z-index:4;padding:0 22px}footer b{color:#26223a}footer article{width:22%}#art{width:62px;height:62px;border-radius:12px;object-fit:cover}#controls{flex:1;text-align:center;margin-right:4%}#controls div{display:flex;align-items:center;justify-content:center;gap:10px}#toggle{background:#7359e6;border-radius:50%;width:40px;height:40px;padding:0;color:white}footer input{accent-color:#765bea;padding:0;height:4px;cursor:pointer}#vol{width:85px}time{font-size:11px}dialog{background:white;color:#272541}dialog article{border-color:#eee}dialog #check{background:#7257eb;color:white}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#cfcede;border-radius:8px}
+</style><main><div class="drag"></div><form><input placeholder="歌曲、歌手 · 输入筛选，回车联网搜索"> <button>在线搜索</button></form>
+<header><h1></h1><p id="info"></p><button id="all">▶　播放全部</button> <button id="mix">随机播放</button></header><div class="columns"><i>#</i><i>歌曲</i><i>歌手</i><i>专辑</i><i>来源</i><i>时长</i><i></i></div><section></section></main>
+<footer><img id="art"><article><b>听屿</b><p id="msg">选择一首歌</p></article><audio></audio><div id="controls"><div><button id="prev"><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-skip-back"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" />
+  <path d="M3 20V4" />
+</svg>
+</button><button id="toggle"><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-play"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+</svg>
+</button><button id="next"><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-skip-forward"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M21 4v16" />
+  <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
+</svg>
+</button></div><div><time id="at">00:00</time><input id="seek" type="range" value="0" max="1000"><time id="end">00:00</time></div></div><button id="mode">顺序</button><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-volume-2"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+  <path d="M16 9a5 5 0 0 1 0 6" />
+  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+</svg>
+<input id="vol" type="range" value="65"></footer><template><!-- @license lucide-static v1.92.0 - ISC -->
+<svg
+  class="lucide lucide-pause"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect x="14" y="3" width="5" height="18" rx="1" />
+  <rect x="5" y="3" width="5" height="18" rx="1" />
+</svg>
+</template>
+
+<script>
+const $=s=>document.querySelector(s),a=$('audio'),input=$('input'),msg=$('#msg')
+const get=async u=>(await fetch(u)).json(),key=s=>s.toLowerCase().replace(/[\s\p{P}]/gu,''),same=(s,t)=>key(s.name)===key(t.name)&&key(s.singer)===key(t.singer)
+let lists,idx=0,view=[],queue=[],pos=0,token=0,rev=0,mode=0
+setInterval(()=>fetch('/ping'),30000)
+function el(tag,parent,text){let e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+function nav(){
+ $('nav').replaceChildren()
+ lists.forEach((l,i)=>{let b=el('button',$('nav'),l.name);el('small',b,l.items.length);if(i===idx)b.className='active';b.onclick=()=>{idx=i;input.value='';render()}})
+}
+function render(){
+ nav()
+ let l=lists[idx];$('h1').textContent=l.name
+ view=l.items.filter(t=>key(t.name+t.singer).includes(key(input.value)))
+ $('#info').textContent=view.length+' 首　·　'+(l.note||'优先播放本地文件，缺失时自动找源')
+ $('section').replaceChildren()
+ view.forEach((t,i)=>{
+ let row=el('div',$('section'),'');row.classList.toggle('current',!!queue[pos]&&same(queue[pos],t));el('em',row,i+1);let cell=el('span',row,t.name);let img=picture(t);cell.prepend(img);el('em',row,t.singer);el('em',row,t.album||'—');el('em',row,t.source||'自动找源')
+ el('em',row,t.interval||clock(t.seconds));row.onclick=()=>start(i)
+ let fav=lists[2].items,j=fav.findIndex(x=>same(t,x))
+ el('button',row,j<0?'♡':'♥').onclick=e=>{e.stopPropagation();if(j<0)fav.unshift(t);else fav.splice(j,1);localStorage.favs=JSON.stringify(fav);render()}
+ })
+}
+const sources=(action='',id='')=>fetch('/sources?action='+action+'&id='+id,{headers:{'X-TingYu':'1'}}).then(r=>r.json())
+async function panel(action='',id=''){
+ $('#check').disabled=true
+ $('#stamp').textContent='正在检测…'
+ try{
+ const d=await sources(action,id)
+ $('#cards').replaceChildren()
+ for(let x of d.rows){
+ let box=el('article',$('#cards'),'')
+ el('button',box,x.off?'启用':'停用').onclick=()=>panel('toggle',x.id)
+ if(x.previous)el('button',box,'回滚').onclick=()=>panel('rollback',x.id)
+ el('b',box,x.name+'　'+(x.off?'已停用':x.down?'暂不可用':x.ms?'搜索正常 · '+x.ms+' ms':'待检测'))
+ el('p',box,x.host+'　'+(x.play||'尚未验证播放'))
+ }
+ $('#stamp').textContent=d.busy?'后台检测中…':'上次检测　'+new Date(d.time).toLocaleString()
+ if(d.busy&&$('dialog').open)setTimeout(()=>panel(),1800)
+ }catch{$('#stamp').textContent='更新失败，保留上次配置'}finally{$('#check').disabled=false}
+}
+$('#manage').onclick=()=>{$('dialog').showModal();panel()}
+$('#check').onclick=()=>panel('check')
+$('#close').onclick=()=>$('dialog').close()
+$('#history').onclick=()=>{rev++;idx=1;input.value='';lists[1]={name:'播放历史',items:JSON.parse(localStorage.recent||'[]')};render()}
+let labels=[]
+async function find(q,auto=false){
+ let rows=(await sources()).rows.filter(x=>!x.off&&!x.down&&(!auto||x.id!=='radio')).sort((a,b)=>rank(a)-rank(b))
+ function rank(x){return (x.id==='radio'?2:x.id==='apple'?1:0)*100000+(x.fail||0)*10000+(x.ms||0)}
+ labels=rows.map(x=>x.name)
+ return Promise.all(rows.map(({id:s})=>get('/find?s='+s+'&q='+encodeURIComponent(q)).catch(()=>null)))
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();let q=input.value.trim();if(!q)return
+ let n=++rev;idx=1;input.value='';lists[1]={name:q,items:[],note:'正在查找…'};render()
+ let r=await find(q);if(n!==rev)return
+ lists[1]={name:'在线搜索',items:r.flat().filter(Boolean),note:q+'　'+labels.map((s,i)=>s+' '+(r[i]?.length??'连接失败')).join('　')};render()
+}
+input.oninput=render
+function start(i){queue=view.slice();if(queue.length)play(i)}
+async function play(i){
+ if(!queue[i])return
+ pos=i;let t=queue[i],n=++token;$('#art').src=picture(t).src;mark()
+ a.onerror=null;a.onplaying=null;a.pause();a.removeAttribute('src');a.load()
+ $('b').textContent=t.name+' · '+t.singer
+ let candidates=lists[0].items.filter(x=>same(x,t))
+ if(t.source&&!t.url?.startsWith('/')){
+ let list=(await sources()).rows
+ if(n!==token)return
+ if(list.some(x=>x.name===t.source&&(x.off||x.down)))t={name:t.name,singer:t.singer}
+ }
+ if(t.id||t.url&&!t.url.startsWith('/'))candidates.push(t)
+ let searched=false
+ async function attempt(){
+ if(n!==token)return
+ if(!candidates.length&&!searched){
+ searched=true;msg.textContent='正在匹配歌名与歌手…'
+ let results=await find(t.name+' '+t.singer,true)
+ if(n!==token)return
+ candidates=results.flat().filter(x=>x&&same(t,x)&&x.source!==t.source)
+ }
+ let x=candidates.shift()
+ if(!x){msg.textContent='未找到可播版本，请用歌名在线搜索';return}
+ msg.textContent='连接中 · '+x.source
+ let url=x.id?await get('/play?q='+x.id).catch(()=>null):x.url
+ if(n!==token)return
+ function report(action){let id=({'网易云':'wy','Audius':'au','Apple 试听':'apple','网络电台':'radio'})[x.source];if(id)sources(action,id).catch(()=>{})}
+ if(!url){report('fail');return attempt()}
+ let done=false
+ function fail(){if(done||n!==token)return;done=true;report('fail');clearTimeout(timer);attempt()}
+ let timer=setTimeout(fail,11000)
+ a.onplaying=()=>{clearTimeout(timer);msg.textContent=x.source;report('ok');localStorage.recent=JSON.stringify([x,...JSON.parse(localStorage.recent||'[]').filter(y=>!same(y,x))].slice(0,150))}
+ a.onerror=fail;a.src=url;a.play().catch(e=>{if(e.name==='NotAllowedError'){clearTimeout(timer);msg.textContent='请点播放键'}else fail()})
+ }
+ attempt()
+}
+$('#all').onclick=()=>start(0)
+$('#mix').onclick=()=>{setMode(1);start(Math.floor(Math.random()*view.length))}
+function setMode(m){mode=m;$('#mode').textContent=['顺序','随机','单曲'][m]}
+$('#mode').onclick=()=>setMode((mode+1)%3)
+$('#prev').onclick=()=>play((pos+queue.length-1)%queue.length)
+$('#next').onclick=()=>play(mode===1?Math.floor(Math.random()*queue.length):(pos+1)%queue.length)
+a.onended=()=>mode===2?a.play():$('#next').click()
+get('/data').then(d=>{lists=[{name:'本地音乐',items:d.songs},{name:'在线搜索',items:[],note:'输入歌曲或歌手后按回车'},...d.playlists];if(localStorage.favs)lists[2].items=JSON.parse(localStorage.favs);render()})
+function picture(t){let img=new Image();img.loading='lazy';img.src=t.art||'data:image/png;base64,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';return img}
+function clock(t){return Number.isFinite(t)?[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':'):'—'}
+function mark(){document.querySelectorAll('section div').forEach((r,i)=>r.classList.toggle('current',same(view[i],queue[pos])))}
+const toggle=$('#toggle'),playIcon=toggle.innerHTML
+toggle.onclick=()=>!a.src?start(0):a.paused?a.play():a.pause()
+a.onpause=()=>toggle.innerHTML=playIcon
+a.onplay=()=>toggle.innerHTML=$('template').innerHTML
+a.ontimeupdate=()=>{$('#seek').value=a.currentTime/a.duration*1000||0;$('#at').textContent=clock(a.currentTime);$('#end').textContent=clock(a.duration)}
+$('#seek').oninput=e=>{if(isFinite(a.duration))a.currentTime=e.target.value*a.duration/1000}
+a.volume=.65
+$('#vol').oninput=e=>a.volume=e.target.value/100
+document.onkeydown=e=>{if(e.target===input||$('dialog').open)return;let b={ArrowLeft:'#prev',ArrowRight:'#next',' ':'#toggle'}[e.key];if(b){e.preventDefault();$(b).click()}}
+$('#art').src='/art/0'
+</script>
+

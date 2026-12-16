@@ -1,0 +1,50 @@
+const fs=require('fs'),file=__dirname+'/sources.json'
+module.exports=(json,lookup)=>{
+const names={wy:'网易云',au:'Audius',apple:'Apple 试听',radio:'网络电台'}
+let state={time:0,rows:Object.entries(names).map(([id,name])=>({id,name,host:({wy:'https://music.163.com',au:'https://api.audius.co',apple:'https://itunes.apple.com',radio:'https://de1.api.radio-browser.info'})[id]}))}
+try{state=JSON.parse(fs.readFileSync(file))}catch{}
+function save(){fs.writeFileSync(file+'.tmp',JSON.stringify(state,null,2));fs.renameSync(file+'.tmp',file)}
+let pending
+async function probe(row){
+ if(row.off)return
+ let hosts=[row.host,row.previous].filter(Boolean)
+ try{
+ if(row.id==='au')hosts.push(...(await json('https://api.audius.co')).data.filter(x=>/^https:\/\/([\w-]+\.)*audius\.co$/.test(x)))
+ if(row.id==='radio')hosts.push(...(await require('dns').promises.resolveSrv('_api._tcp.radio-browser.info')).filter(x=>/^[\w-]+\.api\.radio-browser\.info$/.test(x.name)).map(x=>'https://'+x.name))
+ }catch{}
+ const tests=await Promise.all([...new Set(hosts)].map(async host=>{
+ let start=Date.now()
+ try{if((await lookup(row.id,'love',host)).length)return {host,ms:Date.now()-start}}catch{}
+ }))
+ const win=tests.filter(Boolean).sort((a,b)=>a.ms-b.ms)[0]
+ if(row.off)return
+ if(win){
+ if(row.host!==win.host){row.previous=row.host;row.changed=Date.now()}
+ Object.assign(row,win,{down:false,fail:0})
+ }else row.down=true
+ row.checked=Date.now()
+}
+function refresh(){
+ if(!pending)pending=Promise.all(state.rows.map(probe)).then(()=>{state.time=Date.now();save()}).finally(()=>pending=null)
+ return pending
+}
+function due(){if(Date.now()-state.time>=86400000)refresh().catch(console.error)}
+due();setInterval(due,60000).unref()
+async function request(q){
+ const row=state.rows.find(x=>x.id===q.get('id'))
+ const action=q.get('action')
+ if(action==='check')await refresh()
+ if(row){
+ if(action==='toggle'){row.off=!row.off;if(!row.off)await probe(row)}
+ if(action==='rollback'&&row.previous){let test={...row,host:row.previous,previous:null};if((await lookup(row.id,'love',test.host)).length){test.previous=row.host;Object.assign(row,test,{down:false,fail:0})}}
+ if(action==='ok'||action==='fail'){
+ row.play=action==='ok'?'已播放':'播放失败'
+ row.fail=action==='ok'?0:(row.fail||0)+1
+ if(row.fail>=3)await probe(row)
+ }
+ save()
+ }
+ return {...state,busy:!!pending}
+}
+return {request,active:id=>state.rows.find(x=>x.id===id&&!x.down&&!x.off)}
+}

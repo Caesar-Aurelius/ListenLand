@@ -1,0 +1,8 @@
+node_modules/
+original/
+dist/
+src/art/
+src/歌单.json
+src/meta.json
+src/sources.json*
+*.log
