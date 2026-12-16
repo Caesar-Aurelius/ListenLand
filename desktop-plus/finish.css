@@ -146,27 +146,24 @@
 @media(max-height:500px){
  #landImportPanel[open]{display:block;overflow:auto}
 }
-#landOutput{
- -webkit-app-region:no-drag;display:flex;align-items:center;gap:7px;margin-left:12px;
- background:var(--ll-surface);box-shadow:inset 0 0 0 1px var(--ll-edge);height:32px;
- border-radius:11px;padding:0 11px;position:relative;color:var(--ll-accent);cursor:pointer;
- font-size:12px;white-space:nowrap;
- &:before,&:after{content:"";width:15px;height:15px;background:currentColor;flex:none}
- &:before{mask:icon(headphones) center/contain no-repeat}
- &:after{mask:icon(chevron-down) center/contain no-repeat;width:13px}
- &:focus-within,&:hover{box-shadow:inset 0 0 0 1px var(--ll-accent)}
- & select{appearance:none;cursor:pointer;font:inherit;color:var(--ll-ink);border:0;
-  outline:none;text-overflow:ellipsis;overflow:hidden;background:transparent;
-  width:clamp(112px,14vw,220px);height:100%;padding:0}
- & option{color:var(--ll-ink);background:var(--ll-card)}
-}
-@media(max-width:1080px){
- #landOutput{margin-left:6px;padding-inline:8px;gap:4px}
- #landOutput span{display:none}
- #landOutput select{width:96px}
-}
-@media(max-width:950px){
- #landOutput select{position:absolute;inset:0;width:100%;opacity:0}
+
+#landOutput{display:contents}
+#landDevices{
+ position:fixed;inset:auto;margin:0;padding:7px;width:min(312px,95vw);box-sizing:border-box;
+ background:var(--ll-card);color:var(--ll-ink);border:1px solid var(--ll-edge);
+ border-radius:16px;box-shadow:0 12px 36px #09051938,0 2px 6px #09051914;
+ text-align:left;overflow:auto;-webkit-app-region:no-drag;white-space:normal;
+ & strong,& small{display:block}
+ & strong{font-size:13px;padding:8px 11px 10px}
+ & small{font-size:11px;color:var(--ll-soft);line-height:1.5;margin-top:3px}
+ &>small{border-top:1px solid var(--ll-edge);padding:9px 11px 4px;margin-top:6px}
+ & button{display:block;position:relative;width:100%;box-sizing:border-box;border:none;border-radius:10px;
+  padding:10px 34px 10px 11px;margin:2px 0;background:transparent;color:inherit;cursor:pointer;
+  font:inherit;font-size:13px;line-height:1.4;text-align:left;overflow-wrap:anywhere;white-space:normal}
+ & button:hover,& button:focus-visible{background:var(--ll-surface);outline:1px solid var(--ll-edge);outline-offset:-1px}
+ & button[aria-checked=true]{background:var(--ll-tint);color:var(--ll-accent);font-weight:600}
+ & button[aria-checked=true]:after{content:"";position:absolute;right:16px;top:50%;width:5px;height:10px;
+  border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-65%) rotate(45deg)}
 }
 #root .land-queue-head,.land-queue-head{
  display:flex;align-items:center;gap:9px;flex:none;padding:7px 10px 11px;
@@ -186,3 +183,21 @@
  &.boosting .info>span::after{content:" · 限峰保护";font-size:12px}
 }
 #landDownloadBtn{--symbol:icon(download)}
+.setting.land-volume{
+ display:flex;flex-direction:column;
+ & .land-volume-output{order:1;display:flex;align-items:center;gap:8px;width:100%;padding:7px 9px;
+ border:0;border-radius:8px;background:var(--ll-surface);color:var(--ll-ink);cursor:pointer;font:inherit;font-size:12px}
+ & .land-volume-output b{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ll-accent)}
+ & .land-volume-output:hover{background:var(--ll-tint)}
+}
+#root .aside .land-lists-closed{flex:none}
+#root .aside .land-lists-closed>.list{display:none}
+#root .aside .land-list-toggle{
+ display:flex;align-items:center;justify-content:space-between;width:100%;margin:-.375rem -.75rem;
+ box-sizing:content-box;padding:.375rem .75rem;border:0;background:transparent;border-radius:7px;
+ color:inherit;font:inherit;cursor:pointer;-webkit-app-region:no-drag;
+ &:hover,&:focus-visible{color:var(--ll-accent);background:var(--ll-surface)}
+ &::after{content:"";width:6px;height:6px;margin-right:4px;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .15s}
+ &[aria-expanded=false]::after{transform:rotate(-45deg)}
+}

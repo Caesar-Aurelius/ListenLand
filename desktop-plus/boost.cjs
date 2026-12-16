@@ -72,6 +72,6 @@ module.exports=function installBoost(swap,view){
  swap('{"player.volume":wC}','{"player.volume":Math.min(1,wC)}')
  swap('step:.01,deltaStep:.02,get value(){return i()},min:0,max:1,onchange:l','step:.01,deltaStep:.02,get value(){return i()},min:0,max:2,onchange:l')
  swap('q8=R(`<div class="setting svelte-1favswi">','q8=R(`<div class="setting land-volume svelte-1favswi">')
- swap('w(t),F(e=>B(s,`${e??``}%`),[()=>Math.trunc(i()*100)])','w(t),F(e=>{B(s,e+"%");t.classList.toggle("boosting",e>100)},[()=>Math.round(i()*100)])')
+ swap('w(t),F(e=>B(s,`${e??``}%`),[()=>Math.trunc(i()*100)])','w(t),window.dispatchEvent(new CustomEvent("landVolumeOpen",{detail:t})),F(e=>{B(s,e+"%");t.classList.toggle("boosting",e>100)},[()=>Math.round(i()*100)])')
  swap('Math.trunc(i()*100)}%`),c=e=>{K8.exec(`player.setVolume`','Math.round(i()*100)}%`),c=e=>{K8.exec(`player.setVolume`')
 }

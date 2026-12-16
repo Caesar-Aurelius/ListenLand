@@ -44,6 +44,7 @@ pkg.name=testing?'listenland-test':'listenland-plus';pkg.productName=testing?'�
 write(base+'/package.json',JSON.stringify(pkg))
 const main=base+'/dist/electron/main.js',view=base+'/dist/view-main/'
 require('./about.cjs')(view)
+require('./brand.cjs')(base)
 for(const name of fs.readdirSync(view).filter(n=>/^index[\w-]+\.js$/.test(n))){
  const bundle=read(view+name)
  write(view+name,bundle.replaceAll('关于 Any Listen','关于听屿音乐').replaceAll('關於 Any Listen','關於聽嶼音樂').replaceAll('About Any Listen','About ListenLand'))
@@ -87,6 +88,7 @@ write(view+'land.js',read('desktop-plus/land.js')+';\n'+read('desktop-plus/sourc
 write(view+'index.html',read(view+'index.html').replace('<title>Any Listen</title>','<title>听屿音乐</title>').replace('</head>','<link rel="stylesheet" href="./land.css"><script defer src="./land.js"></script></head>'))
 require('./integrate.cjs')(base,view)
 require('./volume.cjs')(view)
+require('./lists.cjs')(view)
 require('./queue.cjs')(view)
 require('./download-build.cjs')(base,view)
 require('./open-audio.cjs')(base,view,main)
