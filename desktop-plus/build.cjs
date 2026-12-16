@@ -2,10 +2,14 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {DatabaseSync}=require('node:sqlite')
 const asar=require('@electron/asar')
 const testing=process.argv.includes('--test-build')
-const ref='original/any-reference',base='original/base',out=testing?path.resolve('work/check-plus'):'D:/Code/听屿完整版',source='E:/Music/any-listen'
+const installed=process.argv.includes('--installed')?require('../release/installer.cjs'):null
+const ref='original/any-reference',base=installed?installed.base:'original/base',out=installed?installed.out:testing?path.resolve('work/check-plus'):'D:/Code/听屿完整版',source=installed?installed.source:'E:/Music/any-listen'
 const data=out+'/portable/userData/AnyListenDatas',old=process.env.APPDATA+'/any-listen/AnyListenDatas'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s)
 async function build(){
+if(installed){
+ installed.prepare(ref)
+}else{
 if(!fs.existsSync(out)){
  fs.mkdirSync(out,{recursive:true})
  for(const name of fs.readdirSync(source)){
@@ -26,6 +30,7 @@ if(!fs.existsSync(data+'/anylisten.data.db')){
  Object.assign(config.setting,{'theme.id':'purple','theme.lightId':'purple','theme.darkId':'black','common.tryAutoUpdate':false,'player.startupAutoPlay':false,'desktopLyric.enable':false})
  write(data+'/config.json',JSON.stringify(config))
  fs.cpSync(old+'/extension',data+'/extension',{recursive:true,filter:f=>!f.endsWith('.log')})
+}
 }
 asar.extractAll(source+'/resources/app.asar',base)
 const pkg=JSON.parse(read(base+'/package.json'))
@@ -51,8 +56,10 @@ const css=read('desktop-plus/land.css')
 write(view+'land.css',css.replaceAll('#landPanel',':is(#landPanel,#landAudio)')+'\n:root[data-land="light"]{'+colors('purple')+'}\n:root[data-land="dark"]{'+colors('black')+'}')
 write(view+'land.js',read('desktop-plus/land.js')+';\n'+read('desktop-plus/sources-ui.js'))
 write(view+'index.html',read(view+'index.html').replace('<title>Any Listen</title>','<title>听屿音乐</title>').replace('</head>','<link rel="stylesheet" href="./land.css"><script defer src="./land.js"></script></head>'))
+if(installed)installed.patch(base,main)
 const target=out+'/resources/app.asar'
 await asar.createPackage(base,target+'.new')
 fs.renameSync(target+'.new',target)
+if(installed)await installed.pack()
 }
 build().catch(e=>{console.error(e);process.exitCode=1})

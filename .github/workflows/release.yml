@@ -1,0 +1,75 @@
+name: ListenLand Windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['release/**', '.github/workflows/release.yml']
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: any-listen/any-listen
+          ref: cbc6abc7af5760d048f7107b459cb9bd14614aa5
+          path: original/any-reference
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned build tools
+        run: |
+          git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+          npm ci --ignore-scripts --replace-registry-host=always --registry=https://registry.npmjs.org
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npm ci --prefix release --ignore-scripts
+      - name: Test and package
+        run: |
+          $env:RELEASE_TAG = if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_EVENT_NAME -eq 'push') { $env:GITHUB_REF_NAME } else { 'v0.0.0' }
+          node --test desktop-plus/router.test.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $archive = "$env:RUNNER_TEMP/runtime.7z"
+          Invoke-WebRequest 'https://github.com/any-listen/any-listen-desktop/releases/download/v0.11.0-beta.1/any-listen-0.11.0-beta.1-win_x64-green.7z' -OutFile $archive
+          if ((Get-FileHash $archive).Hash -ne 'b993ffb255f3536bffa5a2c249c226e37a3f0833227c96c36c79e76d41fcea09') { throw 'Unexpected runtime digest' }
+          7z x $archive -owork/runtime -y
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $exe = @(Get-ChildItem work/runtime -Recurse -Filter any-listen.exe)
+          if ($exe.Count -ne 1) { throw 'Expected one runtime' }
+          $env:RUNTIME_DIR = $exe[0].DirectoryName
+          node desktop-plus/build.cjs --installed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node release/verify.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          if-no-files-found: error
+          path: |
+            work/release/ListenLand-Setup-*.exe
+            work/release/ListenLand-Setup-*.exe.blockmap
+            work/release/latest.yml
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+      - name: Publish complete stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "听屿音乐 $GITHUB_REF_NAME" ListenLand-Setup-*.exe* latest.yml

@@ -1,0 +1,13 @@
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const {createHash}=require('node:crypto')
+const dir='work/release/'
+const info=JSON.parse(fs.readFileSync(dir+'latest.yml'))
+assert.equal('v'+info.version,process.env.RELEASE_TAG)
+assert.equal(info.path,'ListenLand-Setup-'+info.version+'.exe')
+const data=fs.readFileSync(dir+info.path)
+assert.equal(data.toString('ascii',0,2),'MZ')
+assert.equal(createHash('sha512').update(data).digest('base64'),info.sha512)
+assert.deepEqual(info.files,[{url:info.path,sha512:info.sha512,size:data.length}])
+assert.ok(fs.statSync(dir+info.path+'.blockmap').size>0)
+console.log('Verified',info.path,data.length,'bytes')
