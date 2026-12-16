@@ -1,0 +1,32 @@
+#root .aside-logo{align-items:center;justify-content:space-between;padding:15px 16px}
+.aside-logo .header-logo{display:none}
+#landBrand{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;letter-spacing:2px;color:var(--color-font)}
+#landBrand:before{content:"";width:32px;height:32px;border-radius:11px;background:linear-gradient(130deg,#a482ff,#6941df);mask:none;box-shadow:0 4px 12px #764eda33}
+#landBrand:after{content:"";width:2px;height:19px;border-radius:3px;background:white;box-shadow:-5px 3px #fff,5px -3px #fff;position:absolute;margin-left:15px;transform:scaleY(.72)}
+#landGear,#landPanel button{app-region:no-drag;-webkit-app-region:no-drag;cursor:pointer;border:0;color:inherit;background:rgba(135,98,224,.11);padding:8px 12px;border-radius:10px;font-size:14px}
+#landGear{color:var(--color-font);font-size:12px;padding:7px 9px}
+#landPanel{width:min(460px,88vw);margin:auto;padding:24px;border:1px solid #997bf32e;border-radius:22px;box-shadow:0 16px 65px #21174442;background:#faf9ff;color:#322c47;font:14px "Microsoft YaHei";max-height:85vh;overflow:auto}
+#landPanel::backdrop{background:#13112b66;backdrop-filter:blur(5px)}
+#landPanel h2{font-size:20px;font-weight:bold;margin-bottom:19px}
+#landPanel h3{margin:18px 0 10px;font-size:14px;font-weight:bold}
+#landPanel button:hover,#landGear:hover,#landPanel button.selected{background:#7754dd;color:white}
+#landPanel small{display:block;margin-top:17px;color:#9288ad;font-size:12px}
+#landPanel label{display:flex;align-items:center;gap:10px;padding:6px 0}
+#landPanel input{accent-color:#7954db;appearance:auto}
+#landPanel input[type=range]{flex:1}
+#landPanel .line{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-top:6px}
+#landPanel .line span{flex:1}
+#landPanel .line button{padding:5px 10px}
+#root .aside .nav-item a{border-radius:12px;margin:2px 10px;padding:9px 12px}
+#root .aside .nav-item .active{background:#8966e426;color:var(--color-primary)}
+:root[data-land=dark]{--color-main-background:#171521!important;--color-content-background:#211e2e!important;--color-font:#eeeaf9!important;--color-primary:#bb9cff!important;--color-app-background:#29243b99!important}
+:root[data-land=light]{--color-main-background:#f8f7fe!important;--color-content-background:#f7f5ff!important;--color-font:#332d49!important;--color-primary:#7650db!important;--color-app-background:#eee9ff99!important}
+:root[data-land=dark] #landPanel{background:#242133;color:#f6f2ff}
+#root.landPic{background:var(--land-bg) center/cover no-repeat!important}
+#root.landPic:before{opacity:var(--land-shade)!important}
+#root.landPic .aside{background:rgba(140,110,221,.09)!important}
+#root .aside .nav-item[hidden]{display:none!important}
+#landSourcesBtn{display:block;margin:0 10px 4px;padding:10px 14px;border-radius:12px;background:#8664dd18;color:var(--color-primary);text-align:left;cursor:pointer;-webkit-app-region:no-drag}
+#landAudio article{padding:14px 0;border-top:1px solid #8883}
+#landAudio article button{float:right;margin-left:4px;padding:6px 8px;font-size:12px}
+#landAudio p{margin:7px 0 12px;opacity:.78;font-size:12px}

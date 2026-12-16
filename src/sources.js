@@ -1,5 +1,5 @@
-const fs=require('fs'),file=__dirname+'/sources.json'
-module.exports=(json,lookup)=>{
+const fs=require('fs')
+module.exports=(json,lookup,file=__dirname+'/sources.json')=>{
 const names={wy:'网易云',au:'Audius',apple:'Apple 试听',radio:'网络电台'}
 let state={time:0,rows:Object.entries(names).map(([id,name])=>({id,name,host:({wy:'https://music.163.com',au:'https://api.audius.co',apple:'https://itunes.apple.com',radio:'https://de1.api.radio-browser.info'})[id]}))}
 try{state=JSON.parse(fs.readFileSync(file))}catch{}
@@ -35,16 +35,18 @@ async function request(q){
  const action=q.get('action')
  if(action==='check')await refresh()
  if(row){
+ if(action==='preview'&&row.id==='apple')row.preview=!row.preview
+ if(action==='check'||action==='toggle')delete row.coolUntil
  if(action==='toggle'){row.off=!row.off;if(!row.off)await probe(row)}
  if(action==='rollback'&&row.previous){let test={...row,host:row.previous,previous:null};if((await lookup(row.id,'love',test.host)).length){test.previous=row.host;Object.assign(row,test,{down:false,fail:0})}}
- if(action==='ok'||action==='fail'){
- row.play=action==='ok'?'已播放':'播放失败'
- row.fail=action==='ok'?0:(row.fail||0)+1
- if(row.fail>=3)await probe(row)
+ if(action==='ok'||action==='fail'||action==='verified'){
+ row.play=action==='ok'?'已播放':action==='verified'?'音频可达':'播放失败'
+ row.fail=action==='fail'?(row.fail||0)+1:0
+ if(row.fail>=3){row.coolUntil=Date.now()+300000;refresh().catch(console.error)}
  }
  save()
  }
  return {...state,busy:!!pending}
 }
-return {request,active:id=>state.rows.find(x=>x.id===id&&!x.down&&!x.off)}
+return {request,active:id=>state.rows.find(x=>x.id===id&&!x.down&&!x.off&&!(x.coolUntil>Date.now()))}
 }

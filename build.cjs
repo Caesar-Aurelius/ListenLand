@@ -5,7 +5,7 @@ const dir='dist/ListenLand'
 fs.cpSync(path.dirname(require('electron')),dir,{recursive:true})
 fs.rmSync(dir+'/resources/default_app.asar',{force:true})
 fs.renameSync(dir+'/electron.exe',dir+'/听屿.exe')
-for(const name of ['desktop.js','server.js','sources.js','index.html','icon.png','LICENSE','package.json']){
+for(const name of ['desktop.js','custom.js','server.js','sources.js','providers.js','index.html','icon.png','LICENSE','package.json']){
  fs.cpSync('src/'+name,dir+'/resources/app/'+name)
 }
 execFileSync('node_modules/rcedit/bin/rcedit-x64.exe',[dir+'/听屿.exe','--set-icon','icon.ico'])

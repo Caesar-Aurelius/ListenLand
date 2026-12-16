@@ -19,35 +19,37 @@ for(const l of playlists)for(const t of l.items){
  const s=songs.find(s=>key(t.name)===key(s.name)&&key(t.singer)===key(s.singer))
  if(s)Object.assign(t,s)
 }
+if(fs.existsSync(dbpath)){
+ let db
+ try{
+  db=new DatabaseSync(dbpath,{readOnly:true})
+  const records=db.prepare('SELECT id,name,singer,meta FROM my_list_music_info WHERE is_local=0').all()
+  const byName=new Map(records.map(r=>[r.name+'|'+r.singer,r]))
+  for(const list of playlists)for(const t of list.items){
+   const row=byName.get(t.name+'|'+t.singer)
+   if(!row)continue
+   const m=JSON.parse(row.meta),source=m.source||row.id.split('_')[0]
+   const songmid=m.songmid||m.songId||m.musicId
+   t.lx={source,songmid,songId:songmid,name:t.name,singer:t.singer,interval:t.interval,hash:m.hash,albumName:m.albumName,albumId:m.albumId,copyrightId:m.copyrightId}
+  }
+ }catch(e){console.warn('未能补齐音源信息',e.message)}finally{db?.close()}
+}
 let last=Date.now()
 function stream(f,res,opt){
  const s=fs.createReadStream(f,opt)
  res.on('close',()=>s.destroy())
  s.on('error',()=>res.destroy()).pipe(res)
 }
-async function json(url){
- const r=await fetch(url,{signal:AbortSignal.timeout(6500)})
- if(!r.ok)throw Error(r.status)
- return r.json()
-}
-async function lookup(src,q,host){
- if(src==='radio')return (await json(host+'/json/stations/search?hidebroken=true&limit=20&name='+q)).filter(t=>t.url_resolved?.startsWith('https://')).map(t=>({name:t.name,singer:t.country||'直播',source:'网络电台',url:t.url_resolved}))
- if(src==='wy')return ((await json(host+'/api/search/get?type=1&limit=15&s='+q)).result.songs||[]).map(t=>({name:t.name,singer:t.artists.map(a=>a.name).join('、'),source:'网易云',id:t.id}))
- if(src==='au')return (await json(host+'/v1/tracks/search?limit=12&query='+q)).data.filter(t=>t.is_streamable!==false&&!t.is_stream_gated).map(t=>({name:t.title,singer:t.user.name,source:'Audius',url:host+'/v1/tracks/'+encodeURIComponent(t.id)+'/stream'}))
- return (await json(host+'/search?country=hk&media=music&entity=song&limit=15&term='+q)).results.filter(t=>t.previewUrl?.startsWith('https://')).map(t=>({name:t.trackName,singer:t.artistName,source:'Apple 试听',url:t.previewUrl}))
-}
+const {lookup,json,netease}=require('./providers')
 const manager=require('./sources')(json,lookup)
 function api(u,res,req){
+ if(u.pathname==='/custom.js'){res.setHeader('Content-Type','application/javascript');stream(path.join(__dirname,'custom.js'),res);return true}
  const q=encodeURIComponent((u.searchParams.get('q')||'').slice(0,120))
  let job
  const src=manager.active(u.searchParams.get('s'))
  if(u.pathname==='/sources'&&req.headers['x-tingyu']==='1')job=manager.request(u.searchParams)
  else if(u.pathname==='/find')job=src?lookup(src.id,q,src.host):Promise.resolve([])
- else if(u.pathname==='/play'&&/^\d+$/.test(q))job=json('https://music.163.com/api/song/enhance/player/url?ids=['+q+']&br=320000').then(r=>{
- const t=r.data[0]
- if(!t.url||t.freeTrialInfo||!/^https?:\/\/[\w.-]+\.music\.126\.net\//.test(t.url))throw Error()
- return t.url.replace(/^http:/,'https:')
- })
+ else if(u.pathname==='/play'&&/^\d+$/.test(q))job=netease(q)
  else if(u.pathname==='/ping'){res.end('tingyu');return true}
  else return false
  res.setHeader('Content-Type','application/json')

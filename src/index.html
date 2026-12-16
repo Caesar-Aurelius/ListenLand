@@ -215,6 +215,7 @@ async function play(i){
  if(n!==token)return
  if(list.some(x=>x.name===t.source&&(x.off||x.down)))t={name:t.name,singer:t.singer}
  }
+ candidates.push(...lxCandidates(t))
  if(t.id||t.url&&!t.url.startsWith('/'))candidates.push(t)
  let searched=false
  async function attempt(){
@@ -223,19 +224,19 @@ async function play(i){
  searched=true;msg.textContent='正在匹配歌名与歌手…'
  let results=await find(t.name+' '+t.singer,true)
  if(n!==token)return
- candidates=results.flat().filter(x=>x&&same(t,x)&&x.source!==t.source)
+ candidates=results.flat().filter(x=>x&&same(t,x)&&x.source!==t.source).flatMap(y=>[...lxCandidates(y),y])
  }
  let x=candidates.shift()
  if(!x){msg.textContent='未找到可播版本，请用歌名在线搜索';return}
  msg.textContent='连接中 · '+x.source
- let url=x.id?await get('/play?q='+x.id).catch(()=>null):x.url
+ let url=x.resolve?await x.resolve():x.id?await get('/play?q='+x.id).catch(()=>null):x.url
  if(n!==token)return
- function report(action){let id=({'网易云':'wy','Audius':'au','Apple 试听':'apple','网络电台':'radio'})[x.source];if(id)sources(action,id).catch(()=>{})}
+ function report(action){if(x.resolve)return;let id=({'网易云':'wy','Audius':'au','Apple 试听':'apple','网络电台':'radio'})[x.source];if(id)sources(action,id).catch(()=>{})}
  if(!url){report('fail');return attempt()}
  let done=false
  function fail(){if(done||n!==token)return;done=true;report('fail');clearTimeout(timer);attempt()}
  let timer=setTimeout(fail,11000)
- a.onplaying=()=>{clearTimeout(timer);msg.textContent=x.source;report('ok');localStorage.recent=JSON.stringify([x,...JSON.parse(localStorage.recent||'[]').filter(y=>!same(y,x))].slice(0,150))}
+ a.onplaying=()=>{clearTimeout(timer);msg.textContent=x.source;report('ok');localStorage.recent=JSON.stringify([x.resolve?t:x,...JSON.parse(localStorage.recent||'[]').filter(y=>!same(y,x))].slice(0,150))}
  a.onerror=fail;a.src=url;a.play().catch(e=>{if(e.name==='NotAllowedError'){clearTimeout(timer);msg.textContent='请点播放键'}else fail()})
  }
  attempt()
@@ -261,5 +262,5 @@ a.volume=.65
 $('#vol').oninput=e=>a.volume=e.target.value/100
 document.onkeydown=e=>{if(e.target===input||$('dialog').open)return;let b={ArrowLeft:'#prev',ArrowRight:'#next',' ':'#toggle'}[e.key];if(b){e.preventDefault();$(b).click()}}
 $('#art').src='/art/0'
-</script>
+</script><script src="/custom.js"></script>
 

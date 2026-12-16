@@ -10,5 +10,8 @@
     "build": "node build.cjs",
     "start": "electron src",
     "metadata": "node meta.mjs"
+  },
+  "devDependencies": {
+    "@electron/asar": "^3.4.1"
   }
 }
