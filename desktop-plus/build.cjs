@@ -4,7 +4,7 @@ const asar=require('@electron/asar')
 const testing=process.argv.includes('--test-build')
 const quick=!testing&&process.argv.includes('--quick')
 const installed=process.argv.includes('--installed')?require('../release/installer.cjs'):null
-const ref='original/any-reference',out=installed?installed.out:testing?path.resolve('work/check-plus'):quick?fs.mkdtempSync(path.resolve('work/portable-')):'D:/Code/听屿完整版',source=installed?installed.source:'E:/Music/any-listen'
+const ref='original/any-reference',out=installed?installed.out:testing?path.resolve('work/check-plus'):quick?fs.mkdtempSync(path.resolve('work/portable-')):'D:/Code/听屿完整版',source=installed?installed.source:process.env.RUNTIME_DIR||(fs.existsSync('work/runtime/any-listen.exe')?'work/runtime':'E:/Music/any-listen')
 const base=installed?installed.base:quick?out+'-source':'original/base'
 const data=out+'/portable/userData/AnyListenDatas',old=process.env.APPDATA+'/any-listen/AnyListenDatas'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s)
@@ -49,6 +49,12 @@ for(const name of fs.readdirSync(view).filter(n=>/^index[\w-]+\.js$/.test(n))){
  write(view+name,bundle.replaceAll('关于 Any Listen','关于听屿音乐').replaceAll('關於 Any Listen','關於聽嶼音樂').replaceAll('About Any Listen','About ListenLand'))
 }
 require('./icons.cjs').tray(base+'/dist/static/images/tray')
+// All tray variants use the app icon, so omit the redundant style control.
+const settingsFile=view+fs.readdirSync(view).find(n=>/^AppSetting-.*\.js$/.test(n))
+const settingsCode=read(settingsFile)
+const trayStyle=/\{field:`tray\.themeId`,name:`settings\.tray\.theme_id`,type:`radio`,enum:\[[^\]]+\]\},/
+if(!trayStyle.test(settingsCode))throw Error('托盘样式设置入口不匹配')
+write(settingsFile,settingsCode.replace(trayStyle,''))
 fs.copyFileSync('src/icon.png',view+'listenland.png')
 write(main,read(main).replaceAll('tipInfo.defaultTip = i18n.t("app_name");','tipInfo.defaultTip = "听屿音乐";'))
 for(const file of ['src/providers.js','src/sources.js','desktop-plus/router.js','desktop-plus/storage.js']){
@@ -57,7 +63,17 @@ for(const file of ['src/providers.js','src/sources.js','desktop-plus/router.js',
 const hook=read(main).match(/return getMusicUrl\$1\(\{\s*musicInfo,\s*isRefresh,\s*quality\s*\}\);/)?.[0]
 if(read(main).split(hook).length!==2)throw Error('播放入口版本不匹配')
 write(main,read(main).replace(hook,`return landRouter.resolve({musicInfo,quality,isRefresh},()=>getMusicUrl$1({musicInfo,quality,isRefresh}));`)
- .replace('await setUserDataPath();','await setUserDataPath();\nlandRouter=require("./router").init(appState.dataPath,require_tools.encodePath,electron.ipcMain);')
+ .replace('await setUserDataPath();',`await setUserDataPath();
+const landDownloads=require("./downloads.cjs").init(appState.dataPath,electron,{
+ resolve:(musicInfo,quality)=>{
+  const target=quality==='auto'?appState.appSetting["player.playQuality"]:quality;
+  const native=()=>getMusicUrl$3({musicInfo,quality:target,type:require_tools.getFileType(target)});
+  return quality==='auto'?landRouter.download(musicInfo,native):native();
+ },
+ pic:musicInfo=>getMusicPicUrl({musicInfo}),
+ lyric:musicInfo=>getLyricInfo$1({musicInfo})
+});
+landRouter=require("./router").init(appState.dataPath,require_tools.encodePath,electron.ipcMain,landDownloads);`)
  .concat('\nvar landRouter;\n'))
 write(main,read(main).replace('electron.app.setAsDefaultProtocolClient("anylisten");','').replace('async checkForUpdates(isAutoUpdate) {','async checkForUpdates(isAutoUpdate) { return false;')+'\n'+read('desktop-plus/host.js'))
 const themes=JSON.parse(read(ref+'/packages/shared/theme/index.json'))
@@ -70,6 +86,17 @@ write(view+'land.css',':root[data-land="light"]{'+colors('purple')+'}\n:root[dat
 write(view+'land.js',read('desktop-plus/land.js')+';\n'+read('desktop-plus/sources-ui.js'))
 write(view+'index.html',read(view+'index.html').replace('<title>Any Listen</title>','<title>听屿音乐</title>').replace('</head>','<link rel="stylesheet" href="./land.css"><script defer src="./land.js"></script></head>'))
 require('./integrate.cjs')(base,view)
+require('./volume.cjs')(view)
+require('./queue.cjs')(view)
+require('./download-build.cjs')(base,view)
+require('./open-audio.cjs')(base,view,main)
+// Share the native player settings and device-change events with the toolbar.
+const mediaFile=fs.readdirSync(view).find(f=>/^MediaDevice-.*\.js$/.test(f))
+const media=read(view+mediaFile)
+const mediaFns=[/\w+\(\w+\((\w+)\(\)\)\);\w+\(\(\)=>/,/let \w+=\(\)=>\{(\w+)\(\)\.then/,/onchange:\w+=>\{(\w+)\(\w+\)\}/,/(\w+)\.on\(`mediaDeviceChanged`/].map(re=>media.match(re)?.[1])
+if(mediaFns.some(fn=>!fn))throw Error('音频输出接口不匹配')
+fs.appendFileSync(view+mediaFile,'\nexport {'+mediaFns.map((fn,i)=>fn+' as '+['currentOutput','listOutputs','saveOutput','outputEvents'][i]).join(',')+'};\n')
+fs.appendFileSync(view+'land.js',';\n'+read('desktop-plus/output.js').replace('./MediaDevice.js','./'+mediaFile))
 const finishCss=read('desktop-plus/finish.css').replace(/icon\(([a-z-]+)\)/g,(_,name)=>{
  const data=fs.readFileSync('node_modules/lucide-static/icons/'+name+'.svg').toString('base64')
  return 'url("data:image/svg+xml;base64,'+data+'")'

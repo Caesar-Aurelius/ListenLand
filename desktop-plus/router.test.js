@@ -32,3 +32,28 @@ test('no wrong singer, preview or radio substitution',async()=>{
 test('reject HTML even with a successful HTTP response',async()=>{
  await assert.rejects(audio('data:text/html,%3Chtml%3E'))
 })
+test('a slow native result cannot overwrite a successful fallback',async()=>{
+ let finish
+ const {router}=setup({headStart:5,lookup:async id=>id==='wy'?[]:[{...musicInfo,url:'au'}]})
+ const result=await router.resolve(info,()=>new Promise(resolve=>{finish=resolve}))
+ assert.equal(result.url,'au')
+ finish({url:'https://late.example'})
+ await new Promise(r=>setImmediate(r))
+ assert.equal(router.latest(),'Signal · au')
+})
+test('a stalled first alternate does not block a working second source',async()=>{
+ const {router}=setup({lookup:async id=>id==='wy'?new Promise(()=>{}):[{...musicInfo,url:'second'}]})
+ assert.equal((await router.resolve(info,async()=>{throw Error('GD 521')})).url,'second')
+})
+test('GD playback notices stay isolated from concurrent searches and modal prompts',async()=>{
+ const gate=require('./playback-notices.cjs')
+ const gd={extensionId:'gdstudio'},message={detail:'GD音乐台接口连接失败 [netease]，请检查网络后重试',type:'error'}
+ await Promise.all(['musicUrl','musicPic','musicSearch'].map(action=>gate.run(action,gd,async()=>{
+  await new Promise(r=>setImmediate(r))
+  assert.equal(gate.quiet(gd.extensionId,message),action!=='musicSearch')
+  assert.equal(gate.quiet(gd.extensionId,{...message,detail:'GD音乐台接口异常 [joox]：HTTP 521'}),action!=='musicSearch')
+  assert.equal(gate.quiet(gd.extensionId,{...message,modal:true}),false)
+  assert.equal(gate.quiet(gd.extensionId,{...message,detail:'请配置签名服务器'}),false)
+  assert.equal(gate.quiet('other',message),false)
+ })))
+})

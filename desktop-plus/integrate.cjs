@@ -8,8 +8,13 @@ module.exports=function integrate(base,view){
  fs.copyFileSync('desktop-plus/source-input.cjs',base+'/dist/electron/source-input.cjs')
  fs.copyFileSync('desktop-plus/probe.cjs',base+'/dist/electron/probe.cjs')
  let js=fs.readFileSync(worker,'utf8')
+ fs.copyFileSync('desktop-plus/playback-notices.cjs',base+'/dist/electron/playback-notices.cjs')
  // Supply only the selected bytes to the loader, never a filesystem path.
  const hooks=[
+  ['return vmContext.preloadFuncs.resourceAction(action, params);',
+   'return require("./playback-notices.cjs").run(action,params,()=>vmContext.preloadFuncs.resourceAction(action, params));'],
+  ['async showMessageBox(key, options) {',`$&
+   if(require("./playback-notices.cjs").quiet(extension.id,options))return 0;`],
   ['node_vm.default.runInContext(code, vmContext, {','node_vm.default.runInContext(require("./probe.cjs")(code,extension.id), vmContext, {'],
   ['var createCommon = (extension) => {','const landInputs=new Map();\nvar createCommon = (extension) => {'],
   ['async showInputBox(key, { validateInput, ...opts }) {',`$&

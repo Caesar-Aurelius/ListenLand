@@ -143,3 +143,123 @@ if(process.argv.includes('--music-ui-check')){
   }catch(e){console.error(e)}finally{electron.app.quit()}
  },4800))
 }
+if(process.argv.includes('--outputs-check')){
+ electron.app.whenReady().then(()=>setTimeout(async()=>{
+  try{
+   const v=electron.webContents.getAllWebContents().find(c=>c.getURL().includes('view-main'))
+   const run=code=>v.executeJavaScript(code)
+   console.log('choices',await run("Array.from(document.querySelectorAll('#landOutput option'),o=>o.text).join('|')"))
+   console.log('initial',await run("document.querySelector('#landOutput select').selectedOptions[0].text"))
+   if(appState.dataPath.includes('check-plus')){
+    const reset=process.argv.includes('--reset-output')
+    console.log('changed',await run(`(async()=>{
+      const menu=document.querySelector('#landOutput select')
+      const target=[...menu.options].find(x=>${reset?"x.value==='default'":"x.text.includes('伴奏')"})
+      if(!target)return 'no test output'
+      menu.value=target.value
+      await menu.onchange()
+      await new Promise(resolve=>setTimeout(resolve,950))
+      return menu.selectedOptions[0].text
+    })()`))
+   }
+   console.log('devices',await run("navigator.mediaDevices.enumerateDevices().then(ds=>ds.filter(x=>x.kind==='audiooutput').map(x=>x.label).join('|'))"))
+   require('fs').writeFileSync('work/outputs.png',(await v.capturePage()).resize({width:860}).toPNG())
+  }catch(e){console.error(e)}finally{electron.app.quit()}
+ },5000))
+}
+if(process.argv.includes('--volume-check')){
+ electron.app.whenReady().then(()=>setTimeout(async()=>{
+  try{
+   if(!appState.dataPath.includes('check-plus'))throw Error('test profile required')
+   const v=electron.webContents.getAllWebContents().find(c=>c.getURL().includes('view-main'))
+   console.log('volume check',await v.executeJavaScript(`(async()=>{
+    const menu=document.querySelector('#landOutput select'),vol=window.testPlayerVolume
+    const wait=ms=>new Promise(r=>setTimeout(r,ms))
+    async function select(name){
+     const option=[...menu.options].find(o=>name?o.text.startsWith(name):o.value==='default')
+     if(!option)throw Error('volume check missing device')
+     menu.value=option.value
+     await menu.onchange()
+     await wait(450)
+     if(menu.value!==option.value)throw Error('volume check sink failed')
+     return vol.get()
+    }
+    const write=${process.argv.includes('write')}
+    const first=vol.get()
+    await select('Analog Out')
+    if(write)vol.set(0.37)
+    const a=await select('伴奏')
+    if(write)vol.set(0.14)
+    const b=await select('Analog Out')
+    const c=await select('伴奏')
+    if(!write)await select('')
+    await wait(700)
+    return [first,a,b,c]
+   })()`))
+  }catch(e){console.error(e)}finally{electron.app.quit()}
+ },4000))
+}
+if(process.argv.includes('--queue-check')){
+ electron.app.whenReady().then(()=>setTimeout(async()=>{
+  try{
+   if(!appState.dataPath.includes('check-plus'))throw Error('test profile required')
+   const v=electron.webContents.getAllWebContents().find(c=>c.getURL().includes('view-main'))
+   const run=code=>v.executeJavaScript(code)
+   await run(`document.querySelector('.player-inner use[*|href="#icon-playlist"]').closest('button').click()`)
+   await new Promise(r=>setTimeout(r,800))
+   require('fs').writeFileSync('work/queue.png',(await v.capturePage()).resize({width:800}).toPNG())
+   console.log(await run(`(async()=>{
+    const head=document.querySelector('.land-queue-head')
+    if(!head)throw Error('missing header')
+    const [cancel,clear]=head.querySelectorAll('button')
+    const result=[head.innerText]
+    clear.click();cancel.click();result.push(head.innerText)
+    clear.click();clear.click()
+    await new Promise(r=>setTimeout(r,1500))
+    result.push(head.innerText,clear.disabled)
+    return JSON.stringify(result)
+   })()`))
+  }catch(e){console.error(e)}finally{electron.app.quit()}
+ },4600))
+}
+if(process.argv.includes('--boost-check')){
+ electron.app.whenReady().then(()=>setTimeout(async()=>{
+  try{
+   if(!appState.dataPath.includes('check-plus'))throw Error('test profile required')
+   const v=electron.webContents.getAllWebContents().find(c=>c.getURL().includes('view-main'))
+   const run=code=>v.executeJavaScript(code)
+   console.log(await run(`(async()=>{
+    const vol=window.testPlayerVolume,wait=ms=>new Promise(r=>setTimeout(r,ms))
+    const original=vol.get()
+    window.addEventListener('landBoostFailed',e=>{e.stopImmediatePropagation();console.log('failed')},true)
+    try{
+     vol.set(2.3)
+     await wait(900)
+     document.querySelector('.player-inner use[*|href^="#icon-volume"]').closest('button').click()
+     await wait(550)
+     return [original,vol.get(),vol.ready(),document.querySelector('.land-volume')?.innerText]
+    }finally{window.restoreLevel=()=>vol.set(original)}
+   })()`))
+   require('fs').writeFileSync('work/boost.png',(await v.capturePage()).resize({width:840}).toPNG())
+   await run('window.restoreLevel()')
+   await new Promise(r=>setTimeout(r,700))
+  }catch(e){console.error(e)}finally{electron.app.quit()}
+ },4700))
+}
+if(process.argv.includes('--download-check')){
+ electron.app.whenReady().then(()=>setTimeout(async()=>{
+  try{
+   const v=electron.webContents.getAllWebContents().find(c=>c.getURL().includes('view-main'))
+   const run=code=>v.executeJavaScript(code)
+   const snap=async name=>{await new Promise(r=>setTimeout(r,600));require('fs').writeFileSync('work/'+name+'.png',(await v.capturePage()).resize({width:850}).toPNG())}
+   await run("document.querySelector('.my-list-container .list-item .container').click()")
+   await snap('download-list')
+   await run("document.querySelector('.my-list .name-cell').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:350,clientY:280,button:2}))")
+   await snap('download-menu')
+   console.log(await run("document.body.innerText.includes('下载歌曲')"))
+   await run("document.querySelector('.land-save-all').click()")
+   await snap('download-all')
+   console.log(await run("document.querySelector('#landDownloads').innerText"))
+  }catch(e){console.error(e)}finally{electron.app.quit()}
+ },5000))
+}

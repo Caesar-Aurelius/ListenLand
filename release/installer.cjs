@@ -91,7 +91,7 @@ async function pack(){
  write(root+'/package.json',JSON.stringify({name:'listenland-plus',version,description:productName,author:'ListenLand'}))
  await build({projectDir:root,prepackaged:out,targets:Platform.WINDOWS.createTarget(['nsis'],Arch.x64),publish:'never',
   config:{appId:'ListenLand.Plus',productName,electronVersion:'43.8.13',artifactName:file,directories:{output},
-   nsis:{installerIcon:path.resolve('icon.ico'),uninstallerIcon:path.resolve('icon.ico'),
+   nsis:{include:path.resolve('release/audio.nsh'),installerIcon:path.resolve('icon.ico'),uninstallerIcon:path.resolve('icon.ico'),
     oneClick:false,allowToChangeInstallationDirectory:true,perMachine:false,deleteAppDataOnUninstall:false}}})
  const bytes=fs.readFileSync(path.join(output,file))
  const sha512=createHash('sha512').update(bytes).digest('base64')

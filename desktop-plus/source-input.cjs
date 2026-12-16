@@ -13,7 +13,7 @@ function normalize(link){
  }
  return url
 }
-async function download(link,signal,hops=0){
+async function openMedia(link,signal,hops=0){
  if(hops>5)throw Error('链接重定向次数过多')
  const url=normalize(link)
  if(isIP(url.hostname)&&blocked.check(url.hostname))throw Error('不支持内网地址')
@@ -30,16 +30,21 @@ async function download(link,signal,hops=0){
  })
  if(res.statusCode>=300&&res.statusCode<400&&res.headers.location){
   res.destroy()
-  return download(new URL(res.headers.location,url),signal,hops+1)
+  return openMedia(new URL(res.headers.location,url),signal,hops+1)
  }
  if(res.statusCode!==200){res.destroy();throw Error('下载失败 HTTP '+res.statusCode)}
+ res.landName=url.pathname.split('/').pop()
+ return res
+}
+async function download(link,signal){
+ const res=await openMedia(link,signal)
  const chunks=[]
  let size=0
  for await(const chunk of res){
   if((size+=chunk.length)>limit)throw Error('音源超过 2 MB')
   chunks.push(chunk)
  }
- return {code:Buffer.concat(chunks).toString(),name:url.pathname.split('/').pop()}
+ return {code:Buffer.concat(chunks).toString(),name:res.landName}
 }
 async function identify(input){
  let {name,code}=input,url
@@ -68,3 +73,4 @@ async function identify(input){
  return {action,name,code,url:action==='addSubscription'?url:undefined}
 }
 module.exports=identify
+module.exports.openMedia=openMedia

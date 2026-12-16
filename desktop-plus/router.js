@@ -18,7 +18,7 @@ function limit(job,ms){
  let timer
  return Promise.race([job,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('音源超时')),ms)})]).finally(()=>clearTimeout(timer))
 }
-function create({manager,lookup,netease,check=audio,local=()=>null}){
+function create({manager,lookup,netease,check=audio,local=()=>null,headStart=2200}){
  let latest='尚未请求播放',recent=new Map()
  const report=(id,action)=>manager.request(new URLSearchParams({id,action})).catch(console.error)
  async function resolve(info,native){
@@ -40,42 +40,47 @@ function create({manager,lookup,netease,check=audio,local=()=>null}){
    const result=await limit(native(),10000)
    if(result.url===bad)throw Error('重复地址')
    if(/^https?:/.test(result.url))await check(result.url)
-   return accept(result,'原生扩展 / 缓存')
+   if(!result.url)throw Error('没有播放地址')
+   return {result,label:'原生扩展 / 缓存'}
   }
-  if(!info.isRefresh)try{return await original()}catch{}
-  const rows=['wy','au'].map(manager.active).filter(Boolean)
-   .sort((a,b)=>(a.fail||0)-(b.fail||0)||(a.ms||0)-(b.ms||0))
-  const q=encodeURIComponent(t.name+' '+t.singer)
-  const attempts=rows.map(async row=>{
-   const tracks=await lookup(row.id,q,row.host)
-   const match=tracks.find(x=>equal(t,x))
-   if(!match)return
-   try{
-    const url=row.id==='wy'?await netease(match.id):match.url
-    if(!url||url===bad)throw Error()
-    await check(url)
-    return {row,url}
-   }catch{await report(row.id,'fail')}
-  })
-  const started=Date.now()
-  for(const p of attempts)p.catch(()=>{})
-  for(const p of attempts){
-   const hit=await limit(p,Math.max(1,11000-(Date.now()-started))).catch(()=>null)
-   if(!hit||!manager.active(hit.row.id))continue
-   await report(hit.row.id,'verified')
-   return accept({url:hit.url,quality:hit.row.id==='wy'?'320k':'128k',isFromCache:false},hit.row.name,hit.row.id)
+  const alternatives=async()=>{
+   const rows=['wy','au'].map(manager.active).filter(Boolean)
+    .sort((a,b)=>(a.fail||0)-(b.fail||0)||(a.ms||0)-(b.ms||0))
+   const q=encodeURIComponent(t.name+' '+t.singer)
+   return limit(Promise.any(rows.map(async row=>{
+    const tracks=await lookup(row.id,q,row.host)
+    const match=tracks.find(x=>equal(t,x))
+    if(!match)throw Error('无匹配歌曲')
+    let url
+    try{
+     url=row.id==='wy'?await netease(match.id):match.url
+     if(!url||url===bad)throw Error('地址不可用')
+     await check(url)
+    }catch(err){await report(row.id,'fail');throw err}
+    if(!manager.active(row.id))throw Error('音源已停用')
+    return {result:{url,quality:row.id==='wy'?'320k':'128k',isFromCache:false},label:row.name,provider:row.id}
+   })),11000)
   }
-  if(info.isRefresh)try{return await original()}catch{}
+  // Prefer the native result, but don't let a stalled request block a healthy source.
+  const first=info.isRefresh?alternatives():original()
+  let winner=await limit(first,headStart).catch(()=>null)
+  if(!winner)winner=await Promise.any([first,info.isRefresh?original():alternatives()]).catch(()=>null)
+  if(winner){
+   if(winner.provider)await report(winner.provider,'verified')
+   return accept(winner.result,winner.label,winner.provider)
+  }
   latest=t.name+' · 未找到同名同歌手的可用地址'
   throw Error(latest)
  }
  return {resolve,latest:()=>latest}
 }
-function init(data,encodePath,ipc){
+function init(data,encodePath,ipc,downloads){
  const {json,lookup,netease}=require('./providers')
  const manager=require('./sources')(json,lookup,path.join(data,'listenland-sources.json'))
  const root=process.env.LISTENLAND_MUSIC||'E:/Music/download'
  const local=t=>{
+  const saved=downloads?.find(t)
+  if(saved)return {url:encodePath(saved.file),quality:saved.actual||saved.quality,isFromCache:false}
   if(!fs.existsSync(root))return
   try{
    const file=fs.readdirSync(root,{recursive:true}).find(f=>{
@@ -87,6 +92,8 @@ function init(data,encodePath,ipc){
   }catch{}
  }
  const router=create({manager,lookup,netease,local})
+ const online=create({manager,lookup,netease})
+ router.download=(musicInfo,native)=>online.resolve({musicInfo},native)
  ipc.handle('land:sources',async(e,action='',id='')=>{
   if(!e.senderFrame.url.split('?')[0].endsWith('/view-main/index.html')||!['','check','toggle','rollback'].includes(action))throw Error('无效操作')
   return {...await manager.request(new URLSearchParams({action,id})),latest:router.latest()}

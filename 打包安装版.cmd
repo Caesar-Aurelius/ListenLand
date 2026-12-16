@@ -3,6 +3,7 @@ chcp 65001 >nul
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
 if not defined RELEASE_TAG set "RELEASE_TAG=v0.0.0"
+if not defined RUNTIME_DIR if exist "work\runtime\any-listen.exe" set "RUNTIME_DIR=%CD%\work\runtime"
 if not defined RUNTIME_DIR set "RUNTIME_DIR=E:\Music\any-listen"
 set "ELECTRON_BUILDER_CACHE=%CD%\work\builder-cache"
 set "CSC_IDENTITY_AUTO_DISCOVERY=false"
