@@ -43,9 +43,8 @@ function create({manager,lookup,netease,check=audio,local=()=>null}){
    return accept(result,'原生扩展 / 缓存')
   }
   if(!info.isRefresh)try{return await original()}catch{}
-  const rows=['wy','au','apple'].map(manager.active).filter(Boolean)
-   .filter(x=>x.id!=='apple'||x.preview)
-   .sort((a,b)=>(a.id==='apple')-(b.id==='apple')||(a.fail||0)-(b.fail||0)||(a.ms||0)-(b.ms||0))
+  const rows=['wy','au'].map(manager.active).filter(Boolean)
+   .sort((a,b)=>(a.fail||0)-(b.fail||0)||(a.ms||0)-(b.ms||0))
   const q=encodeURIComponent(t.name+' '+t.singer)
   const attempts=rows.map(async row=>{
    const tracks=await lookup(row.id,q,row.host)
@@ -89,7 +88,7 @@ function init(data,encodePath,ipc){
  }
  const router=create({manager,lookup,netease,local})
  ipc.handle('land:sources',async(e,action='',id='')=>{
-  if(!e.senderFrame.url.split('?')[0].endsWith('/view-main/index.html')||!['','check','toggle','rollback','preview'].includes(action))throw Error('无效操作')
+  if(!e.senderFrame.url.split('?')[0].endsWith('/view-main/index.html')||!['','check','toggle','rollback'].includes(action))throw Error('无效操作')
   return {...await manager.request(new URLSearchParams({action,id})),latest:router.latest()}
  })
  return router

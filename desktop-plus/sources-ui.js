@@ -1,7 +1,7 @@
 (()=>{
  const dialog=document.createElement('dialog')
  dialog.id='landAudio'
- dialog.innerHTML='<button style="float:right">关闭</button><h2>自动音源</h2><p>本地优先 · 原生扩展 · 同歌名同歌手备用源</p><div></div><p></p><button>检测并更新</button><small>每 24 小时检查一次。Audius 和电台支持节点发现；电台不替换歌曲。Apple 仅提供试听。</small>'
+ dialog.innerHTML='<button style="float:right">关闭</button><h2>自动音源</h2><p>本地优先 · 原生扩展 · 同歌名同歌手备用源</p><div></div><p></p><button>检测并更新</button><small>每 24 小时检查一次。Audius 和电台支持节点发现；电台不替换歌曲。</small>'
  document.body.append(dialog)
  const box=dialog.querySelector('div'),status=box.nextElementSibling,check=status.nextElementSibling
  dialog.firstChild.onclick=()=>dialog.close()
@@ -22,7 +22,6 @@
     }
     button(x.off?'启用':'停用','toggle')
     if(x.previous)button('回滚','rollback')
-    if(x.id==='apple')button(x.preview?'关闭试听补位':'允许试听补位','preview')
     const title=document.createElement('strong')
     title.textContent=x.name+'　'+(x.off?'已停用':x.coolUntil>Date.now()?'暂时跳过':x.down?'不可用':x.ms?'搜索 '+x.ms+' ms':'检测中')
     const detail=document.createElement('p')
@@ -38,7 +37,7 @@
   const nav=document.querySelector('.aside .nav-item')
   if(!nav||document.querySelector('#landSourcesBtn'))return
   const b=document.createElement('button')
-  b.id='landSourcesBtn';b.textContent='♫　自动音源'
+  b.id='landSourcesBtn';b.textContent='自动音源'
   b.onclick=()=>{dialog.showModal();load()}
   nav.parentElement.before(b)
  }

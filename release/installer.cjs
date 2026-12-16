@@ -39,7 +39,32 @@ function patch(dir,main){
   code=code.replace(from,()=>to)
  }
  swap('var version = "0.11.0-beta.1";','var version = "'+version+'";')
- swap('async checkForUpdates(isAutoUpdate) { return false;','async checkForUpdates(isAutoUpdate) {')
+ // electron-updater emits "error" and rejects the same operation. Report
+ // the rejection once, with context, without forwarding raw HTTP headers.
+ swap('sendStatusToWindow("Error in auto-updater.");\n\t\tupdate$1.emit("error", err);','sendStatusToWindow("Error in auto-updater.");')
+ swap('await import_main.autoUpdater.downloadUpdate().catch((err) => {\n\t\tupdate$1.emit("error", err);','await import_main.autoUpdater.downloadUpdate().catch(() => {\n\t\tupdate$1.emit("error", new Error("安装包下载失败，请稍后重试"));')
+ const method=code.match(/async checkForUpdates\(isAutoUpdate\) \{ return false;[\s\S]*?return this\.checkUpdateStatus\(isAutoUpdate\);\s*\}/)
+ if(!method)throw Error('Missing update check')
+ swap(method[0],`async checkForUpdates(isAutoUpdate, background=false) {
+  if(!background)this.emit("checking_for_update");
+  try {
+   this.info=await getUpdateInfo();
+  } catch(err) {
+   if(!background){
+    const missing=err?.statusCode===404 || err?.code==="ERR_UPDATER_CHANNEL_FILE_NOT_FOUND" || /HttpError: 404/i.test(err?.message||"");
+    this.emit("error",new Error(missing?"暂未找到可用的版本信息，请稍后再试":"无法获取版本信息，请检查网络后重试"));
+   }
+   return null;
+  }
+  return this.checkUpdateStatus(isAutoUpdate);
+ }`)
+ swap('await update.checkForUpdates(appState.appSetting["common.tryAutoUpdate"]).catch','await update.checkForUpdates(appState.appSetting["common.tryAutoUpdate"],true).catch')
+ const view=path.join(dir,'dist/view-main')
+ const modal=path.join(view,fs.readdirSync(view).find(f=>/^UpdateModal-.*\.js$/.test(f)))
+ const ui=fs.readFileSync(modal,'utf8')
+ const fixed=ui.replace(/\.then\((\w+)=>\{(?=\w+\(\1\?\w+\.t\(.update_modal\.check_result_new)/, '.then($1=>{if($1==null)return;')
+ if(fixed===ui)throw Error('Missing update notification hook')
+ write(modal,fixed)
  const start=code.indexOf('var address = [',code.indexOf('var pkgName = '))
  const end=code.indexOf('var Update = class extends UpdateEvent',start)
  if(start<0||end<=start)throw Error('Missing update provider')
@@ -61,12 +86,13 @@ function patch(dir,main){
  execFileSync(process.execPath,['--check',main])
 }
 async function pack(){
- const output=path.resolve('work/release')
+ const output=path.resolve(process.env.LISTENLAND_RELEASE_DIR||'work/release')
  const file='ListenLand-Setup-'+version+'.exe'
  write(root+'/package.json',JSON.stringify({name:'listenland-plus',version,description:productName,author:'ListenLand'}))
  await build({projectDir:root,prepackaged:out,targets:Platform.WINDOWS.createTarget(['nsis'],Arch.x64),publish:'never',
   config:{appId:'ListenLand.Plus',productName,electronVersion:'43.8.13',artifactName:file,directories:{output},
-   nsis:{installerIcon:path.resolve('icon.ico'),uninstallerIcon:path.resolve('icon.ico'),oneClick:true,perMachine:false,deleteAppDataOnUninstall:false}}})
+   nsis:{installerIcon:path.resolve('icon.ico'),uninstallerIcon:path.resolve('icon.ico'),
+    oneClick:false,allowToChangeInstallationDirectory:true,perMachine:false,deleteAppDataOnUninstall:false}}})
  const bytes=fs.readFileSync(path.join(output,file))
  const sha512=createHash('sha512').update(bytes).digest('base64')
  write(path.join(output,'latest.yml'),JSON.stringify({version,path:file,sha512,files:[{url:file,sha512,size:bytes.length}],

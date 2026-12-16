@@ -1,0 +1,148 @@
+:root {
+ --ll-paper:var(--color-content-background);--ll-card:var(--color-main-background);
+ --ll-ink:var(--color-font);--ll-soft:var(--land-muted,var(--color-font));
+ --ll-accent:var(--color-primary);--ll-tint:var(--land-wash);
+ --ll-edge:var(--land-line);--ll-danger:#bc4157
+}
+:root[data-land=light]{
+ --ll-paper:#f7f7fc;--ll-card:white;--ll-ink:#28233e;--ll-soft:#67637c;
+ --ll-accent:#6542cb;--ll-tint:#eee9ff;--ll-edge:#e8e5f3
+}
+:root[data-land=dark]{
+ --ll-paper:#1b1928;--ll-card:#262336;--ll-ink:#f4f1ff;--ll-soft:#c0b9d1;
+ --ll-accent:#c2a9ff;--ll-tint:#3b3059;--ll-edge:#39354b;--ll-danger:#ff9aaa
+}
+:is(#landStoragePanel,#landPanel,#landImportPanel,#landAudio){
+ box-sizing:border-box;margin:auto;width:min(520px,94vw);max-height:calc(100dvh - 40px);
+ padding:22px 24px;overflow:auto;border:1px solid var(--ll-edge);border-radius:20px;
+ background:var(--ll-paper)!important;color:var(--ll-ink)!important;
+ font:14px/1.55 "Microsoft YaHei UI",sans-serif;box-shadow:0 24px 80px #140e3736;
+ scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ll-soft) 38%,transparent) transparent;
+ -webkit-app-region:no-drag;
+ &::backdrop{background:#15102f59;backdrop-filter:blur(6px)}
+ & h2{font-size:19px;font-weight:650;line-height:32px;margin:0 0 14px}
+ & h3{font-weight:600;margin:16px 0 10px}
+ & small,& p{color:var(--ll-soft);line-height:1.65;opacity:1}
+ & small{display:block;margin:12px 0;font-size:12px}
+ & button{appearance:none;border:0;box-shadow:none;font:inherit;font-size:13px;font-weight:500;
+  padding:6px 12px;border-radius:9px;background:var(--ll-tint);color:var(--ll-accent);
+  cursor:pointer;transition:background .15s,color .15s}
+ & button:not(:disabled):is(:hover,.selected),&>button:first-child,& header button,& form button:not([type]),&>button:last-of-type:not(:first-child,#resetLand,#clearPic){background:#704ad7;color:white}
+ & button:not(:disabled):hover{filter:brightness(1.08)}
+ & button:disabled{opacity:.5;cursor:default}
+ & button:focus-visible{outline:2px solid var(--ll-accent);outline-offset:2px}
+ & input[type=checkbox]{accent-color:var(--ll-accent);width:15px;height:15px;flex:none}
+ & :is(article,section,.line){border-color:var(--ll-edge)!important}
+}
+#landStoragePanel[open]{
+ display:flex;flex-direction:column;overflow:hidden;padding:0;width:min(568px,94vw);
+ & header,& footer{flex:none;padding:16px 22px}
+ & header{display:flex;align-items:center;justify-content:space-between}
+ & h2{margin:0}
+ & header button{padding-inline:18px}
+ & main{min-height:0;overflow:auto;padding:1px 18px 3px;scrollbar-width:thin;scrollbar-color:var(--ll-edge) transparent}
+ & section{padding:13px 16px;background:var(--ll-card);border-radius:14px;border:1px solid}
+ & section+section,& main>button{margin-top:9px}
+ & section>div{display:flex;align-items:center;gap:9px}
+ & section>div:before{content:"";width:18px;height:18px;background:var(--ll-accent);mask:var(--symbol) center/contain no-repeat}
+ & [data-kind=data]{--symbol:icon(database)}
+ & [data-kind=cache]{--symbol:icon(hard-drive)}
+ & [data-kind=temp]{--symbol:icon(files)}
+ & [data-kind=backup]{--symbol:icon(history)}
+ & strong{font-size:14px;font-weight:600}
+ & b{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ll-accent);font-weight:600}
+ & p{font-size:12px;margin:0;overflow-wrap:anywhere;user-select:text}
+ & section p{margin:5px 0 0 27px}
+ & .next{color:var(--ll-accent)}
+ & nav{margin:9px 0 0 27px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+ & nav button{font-size:12px;padding:5px 10px}
+ & nav button:nth-child(2):not(:hover){background:var(--ll-paper);color:var(--ll-soft)}
+ & .clear{margin-left:auto;color:var(--ll-danger);background:transparent}
+ & button.clear:hover{background:var(--ll-danger)}
+ & footer{padding-block:12px 15px}
+ & [role=status]:not(:empty){margin-bottom:6px;color:var(--ll-accent)}
+}
+#landImportPanel,#landAudio{width:min(580px,94vw)}
+#landImportPanel section button:last-child:not(:hover){color:var(--ll-danger);background:transparent}
+#landImportPanel form input[type=url]{background:var(--ll-card)!important;border-color:var(--ll-edge)!important}
+#landImportPanel output{font-size:13px;overflow-wrap:anywhere;color:var(--ll-accent)}
+#landImportPanel label{overflow-wrap:anywhere}
+#landPanel .line button{min-width:30px}
+#root .settings-app-container{color:var(--ll-ink)}
+#root .settings-app-list{border-radius:14px;background:color-mix(in srgb,var(--ll-card) 80%,transparent);border:1px solid var(--ll-edge)}
+#root .settings-app-list .list-item,#root #storageEntry{
+ box-sizing:border-box;display:block;width:calc(100% - 12px);margin:3px 6px;padding:0 11px;
+ line-height:34px;text-align:left;font-size:13px;border:none;border-radius:9px;cursor:pointer
+}
+#root #storageEntry{margin-block:7px;background:var(--ll-tint);color:var(--ll-accent);font-weight:600}
+#root .settings-app-list .list-item.active,#root #storageEntry:hover{background:#714dd3;color:white}
+#root .settings-app-list .list-item.active svg{display:none}
+#root .settings-list{margin-inline:clamp(10px,2vw,28px) 10px}
+#root .settings-list .settings-title{font-size:20px;font-weight:650;border:none;padding:0;margin:1px 0 16px;line-height:1.6}
+#root .settings-item-title{font-size:14px;font-weight:600}
+#root .settings-list .settings-item-content{margin-left:0}
+#root .settings-list .btn{border-radius:8px}
+#root .settings-list input[type=checkbox]{accent-color:var(--ll-accent)}
+#root .settings-item:has(.bindings){
+ flex:none;box-sizing:border-box;max-width:840px;background:color-mix(in srgb,var(--ll-card) 92%,transparent);
+ border:1px solid var(--ll-edge);border-radius:16px;padding:15px 18px;margin-bottom:14px;
+ & .settings-item-title-container{margin-top:0}
+ & .bindings{gap:0;margin:10px 0;min-width:0}
+ & .bindings .item{max-width:none;min-height:45px;padding:3px 0;gap:12px;background:transparent;border-radius:0}
+ & .bindings .item+.item{border-top:1px solid var(--ll-edge)}
+ & kbd{font:500 13px/1.5 "Segoe UI",sans-serif;min-height:25px;width:auto;
+  padding:1px 10px;border:1px solid var(--ll-edge);border-bottom-width:2px;border-radius:7px;
+  background:var(--ll-paper);color:var(--ll-ink)}
+ & .right{gap:3px}
+ & .right .btn{background:transparent;color:var(--ll-soft);border-radius:8px;padding:7px}
+ & .right .btn svg{width:15px;height:15px;color:inherit;filter:none}
+ & .right .btn:hover{background:var(--ll-tint);color:var(--ll-accent)}
+ & .right .btn:last-child:hover{color:var(--ll-danger)}
+}
+#root .aside :is(#landSourcesBtn,#landImportBtn){
+ display:flex;align-items:center;gap:10px;padding:9px 12px;border:0;
+ background:var(--ll-tint);color:var(--ll-accent);font-size:13px;font-weight:550;
+ &:before{content:"";width:16px;height:16px;background:currentColor;mask:var(--symbol) center/contain no-repeat}
+ &:hover{background:#714dd3;color:white}
+}
+#landSourcesBtn{--symbol:icon(radio)}
+#landImportBtn{--symbol:icon(import)}
+#root .player>.bg{backdrop-filter:blur(24px);box-shadow:0 -1px var(--ll-edge),0 -6px 24px #150a3408}
+#root .player-inner button{transition:color .15s,background-color .15s}
+#root .player-inner button:hover{color:var(--ll-accent)}
+#root .my-list-container .list-item>.container{border-radius:10px}
+@media(max-width:880px){
+ #root .settings-item:has(.bindings){padding:12px}
+ #root .settings-item .bindings .item{gap:5px}
+ #root .settings-item .bindings kbd{padding-inline:5px;font-size:12px}
+}
+@media(max-height:620px){
+ #landStoragePanel[open] section{padding:9px 12px}
+ #landStoragePanel[open] :is(header,footer){padding-block:10px}
+}
+#landImportPanel[open]{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto auto auto minmax(0,1fr);
+ overflow:hidden;
+ &>button:first-child{grid-column:2;grid-row:1;align-self:start}
+ & h2{grid-column:1;grid-row:1}
+ & :is(form,small,output,h3),&>div{grid-column:1/-1}
+ & h3{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+ &>div{overflow:auto;min-height:0;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ll-edge) transparent}
+ & section>span{color:var(--ll-soft);margin-left:28px}
+ & output{max-height:12vh;overflow:auto}
+}
+#root .settings-list .bindings .right .btn svg use{opacity:1}
+#root .settings-list .bindings .right .btn svg{opacity:.9}
+#root .settings-list .bindings .right .btn:last-child:hover{background:color-mix(in srgb,var(--ll-danger) 12%,transparent)}
+#root .settings-list .settings-item:not(:has(.bindings)) .settings-item-title-container{margin-bottom:6px}
+#root .settings-list .settings-item-content input:not([type=checkbox],[type=radio],[type=range]){border-radius:8px}
+#root .settings-list .settings-item-content select{border-radius:8px}
+#root .aside .nav-item a:not(.active){color:var(--ll-ink)}
+#root .aside .nav-item a svg{opacity:.85}
+#root .aside .nav-item a.active svg{opacity:1}
+#root .player-inner button:not(:disabled) svg{opacity:.92}
+#root .player-inner button:not(:disabled):hover svg{opacity:1}
+#root .player-inner button:focus-visible{outline:2px solid var(--ll-accent);outline-offset:-2px}
+@media(max-height:500px){
+ #landImportPanel[open]{display:block;overflow:auto}
+}

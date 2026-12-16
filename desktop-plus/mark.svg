@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2=".76" y2="1">
+<stop stop-color="#ce8aff"/><stop offset=".46" stop-color="#8051fa"/><stop offset="1" stop-color="#3723b2"/>
+</linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="1" y2=".4">
+<stop stop-color="#61eeff"/><stop offset="1" stop-color="#9c86ff"/>
+</linearGradient>
+<clipPath id="tile"><rect x="5" y="5" width="246" height="246" rx="67"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+<rect x="5" y="5" width="246" height="246" fill="url(#sky)"/>
+<path fill="#fff" opacity=".09" d="M0 0H256V47C127 6 92 144 0 111Z"/>
+<path fill="url(#sea)" d="M0 164C67 232 135 231 201 171Q230 144 256 146V256H0Z"/>
+<path fill="#4343e2" opacity=".65" d="M0 184C63 255 155 236 211 199Q240 180 256 181V256H0Z"/>
+<path fill="white" d="M116 128V62Q116 45 133 44C146 44 152 64 181 74Q217 86 203 119Q198 127 191 119C180 108 163 109 145 98V152C145 183 108 197 82 186C43 169 68 117 116 128Z"/>
+</g></svg>

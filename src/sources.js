@@ -1,9 +1,14 @@
 const fs=require('fs')
 module.exports=(json,lookup,file=__dirname+'/sources.json')=>{
-const names={wy:'网易云',au:'Audius',apple:'Apple 试听',radio:'网络电台'}
-let state={time:0,rows:Object.entries(names).map(([id,name])=>({id,name,host:({wy:'https://music.163.com',au:'https://api.audius.co',apple:'https://itunes.apple.com',radio:'https://de1.api.radio-browser.info'})[id]}))}
+const names={wy:'网易云',au:'Audius',radio:'网络电台'}
+let state={time:0,rows:Object.entries(names).map(([id,name])=>({id,name,host:({wy:'https://music.163.com',au:'https://api.audius.co',radio:'https://de1.api.radio-browser.info'})[id]}))}
 try{state=JSON.parse(fs.readFileSync(file))}catch{}
 function save(){fs.writeFileSync(file+'.tmp',JSON.stringify(state,null,2));fs.renameSync(file+'.tmp',file)}
+const retained=state.rows.filter(row=>Object.hasOwn(names,row.id))
+if(retained.length!==state.rows.length){
+ state.rows=retained
+ save()
+}
 let pending
 async function probe(row){
  if(row.off)return
@@ -35,7 +40,6 @@ async function request(q){
  const action=q.get('action')
  if(action==='check')await refresh()
  if(row){
- if(action==='preview'&&row.id==='apple')row.preview=!row.preview
  if(action==='check'||action==='toggle')delete row.coolUntil
  if(action==='toggle'){row.off=!row.off;if(!row.off)await probe(row)}
  if(action==='rollback'&&row.previous){let test={...row,host:row.previous,previous:null};if((await lookup(row.id,'love',test.host)).length){test.previous=row.host;Object.assign(row,test,{down:false,fail:0})}}

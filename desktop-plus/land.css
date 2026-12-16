@@ -1,8 +1,7 @@
 #root .aside-logo{align-items:center;justify-content:space-between;padding:15px 16px}
 .aside-logo .header-logo{display:none}
 #landBrand{font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;letter-spacing:2px;color:var(--color-font)}
-#landBrand:before{content:"";width:32px;height:32px;border-radius:11px;background:linear-gradient(130deg,#a482ff,#6941df);mask:none;box-shadow:0 4px 12px #764eda33}
-#landBrand:after{content:"";width:2px;height:19px;border-radius:3px;background:white;box-shadow:-5px 3px #fff,5px -3px #fff;position:absolute;margin-left:15px;transform:scaleY(.72)}
+#landBrand:before{content:"";width:34px;height:34px;background:url("./listenland.png") center/contain no-repeat;filter:drop-shadow(0 3px 5px #764eda33)}
 #landGear,#landPanel button{app-region:no-drag;-webkit-app-region:no-drag;cursor:pointer;border:0;color:inherit;background:rgba(135,98,224,.11);padding:8px 12px;border-radius:10px;font-size:14px}
 #landGear{color:var(--color-font);font-size:12px;padding:7px 9px}
 #landPanel{width:min(460px,88vw);margin:auto;padding:24px;border:1px solid #997bf32e;border-radius:22px;box-shadow:0 16px 65px #21174442;background:#faf9ff;color:#322c47;font:14px "Microsoft YaHei";max-height:85vh;overflow:auto}
@@ -26,7 +25,130 @@
 #root.landPic:before{opacity:var(--land-shade)!important}
 #root.landPic .aside{background:rgba(140,110,221,.09)!important}
 #root .aside .nav-item[hidden]{display:none!important}
-#landSourcesBtn{display:block;margin:0 10px 4px;padding:10px 14px;border-radius:12px;background:#8664dd18;color:var(--color-primary);text-align:left;cursor:pointer;-webkit-app-region:no-drag}
+#landSourcesBtn{display:block;margin:0 10px 4px;padding:10px 14px;border-radius:10px;border:1px solid var(--land-line);background:var(--land-wash);color:var(--color-primary);text-align:left;cursor:pointer;-webkit-app-region:no-drag}
+#landSourcesBtn:focus-visible{outline:2px solid var(--color-primary);outline-offset:1px}
+#root .settings-app-list .list-item.active{color:var(--color-primary);font-weight:600}
+@media(max-width:900px){
+ #root .aside-logo{padding:12px 9px}
+ #landBrand{font-size:16px;gap:5px;letter-spacing:0}
+ #landBrand:before{width:26px;height:26px}
+ #landGear{padding:6px}
+ #root .settings-list .settings-about{padding:15px;margin-right:2px}
+ #landSourcesBtn{padding:8px 10px}
+}
 #landAudio article{padding:14px 0;border-top:1px solid #8883}
 #landAudio article button{float:right;margin-left:4px;padding:6px 8px;font-size:12px}
 #landAudio p{margin:7px 0 12px;opacity:.78;font-size:12px}
+:root{--land-line:color-mix(in srgb,var(--color-font) 10%,transparent);--land-wash:color-mix(in srgb,var(--color-primary) 9%,transparent)}
+:root[data-land=light]{--land-glass:#ffffffc9;--land-muted:#645c79}
+:root[data-land=dark]{--land-glass:#27243be6;--land-muted:#c3bbdc}
+#root .aside{box-shadow:inset -1px 0 var(--land-line)}
+#root .aside-logo{padding-block:18px}
+#root .aside .nav-item a,#root .my-list-container .list-item>.container,#landSourcesBtn{transition:background-color .16s,color .16s;border-radius:10px}
+#root .my-list-container .list-item>.container.active,#root .aside .nav-item a.active{background:color-mix(in srgb,var(--color-primary) 14%,transparent);box-shadow:inset 3px 0 var(--color-primary);color:var(--color-primary)}
+#root .my-list-container .list-item>.container>.left{border-radius:8px;overflow:hidden}
+#root .aside .nav-item a:hover,#landSourcesBtn:hover,#root .my-list-container .list-item>.container:not(.active):hover{background:var(--land-wash)}
+#root .player>.bg{border-radius:0;box-shadow:0 -1px var(--land-line),0 -5px 22px #24105009;background-color:var(--land-glass);backdrop-filter:blur(24px)}
+#root .settings-item-title{font-weight:600}
+#root .settings-about{margin:8px 12px 20px 0;padding:22px;border:1px solid var(--land-line);border-radius:18px;background:radial-gradient(ellipse at top right,#9764f826,transparent 66%),var(--land-glass,transparent);line-height:1.75;max-width:770px;color:var(--color-font)}
+#root .settings-about>p{display:none}
+.land-sign,.land-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.land-sign img{width:58px;height:58px;filter:drop-shadow(0 5px 9px #663aea30)}
+.land-sign strong{font-size:22px;font-weight:700;line-height:1.45;letter-spacing:1px;display:block}
+.land-sign span,.land-credit{font-size:13px;color:var(--land-muted,inherit)}
+.land-intro p{margin:15px 0;max-width:56em}
+.land-credit{border-top:1px solid var(--land-line);padding-top:14px;margin:17px 0 8px}
+#root .settings-about button{cursor:pointer;font-size:13px;color:var(--color-primary);padding:2px 0;margin-right:16px;background:transparent;border:0}
+#root .settings-about button:hover{text-decoration:underline}
+#root .land-links button{border-radius:10px;padding:7px 16px;margin:0;background:var(--land-wash);font-size:14px}
+#root .land-links button:first-child{background:#7045d8;color:white}
+#root .land-links button:hover{filter:brightness(1.12);text-decoration:none}
+#root .settings-about button:focus-visible,#landGear:focus-visible,#landSourcesBtn:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+
+/* 播放栏：标签跟随原生 SVG 状态，保留按钮原本的点击、右键和滚轮事件。 */
+#root .player-inner div:has(> button > .icon > svg > use[*|href="#icon-playlist"]) {
+  gap: 3px;
+  padding-inline: 10px 6px;
+  align-items: center;
+  & > :first-child { --caption: "喜欢"; }
+  & > :first-child:has(.music-heart-btn:not(.unloved)) { --caption: "已喜欢"; --ink: var(--color-primary); }
+  & > button:has(> .icon use[*|href="#icon-playlist"]) { --caption: "队列"; }
+  & > button:has(> .icon use[*|href^="#icon-volume"]) { --caption: "音量"; }
+  & > button:has(> .icon use[*|href="#icon-volume-mute"]) { --caption: "已静音"; }
+  & > button:has(> .btn use[*|href="#icon-list-loop"]) { --caption: "列表循环"; }
+  & > button:has(> .btn use[*|href="#icon-list-random"]) { --caption: "随机播放"; }
+  & > button:has(> .btn use[*|href="#icon-list-single-loop"]) { --caption: "单曲循环"; }
+  & > button:has(> .btn use[*|href="#icon-list-order"]) { --caption: "顺序播放"; }
+  & > button:has(> .btn use[*|href="#icon-unavailable"]) { --caption: "播完停止"; }
+  & > .icon:last-child { --caption: "桌面歌词"; }
+  & > .icon:last-child:has(use[*|href="#icon-lrc_on"]) { --ink: var(--color-primary); }
+  & > button, & > .icon button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 46px;
+    height: 51px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--ink,var(--color-font));
+    &:hover, &:focus-visible { background: var(--color-primary-background-hover); --ink: var(--color-primary); }
+    & > svg, & > :is(.icon,.btn) { width: 21px; height: 21px; }
+    &::after {
+      content: var(--caption);
+      color: var(--ink,var(--color-font));
+      font: 500 12px/16px "Microsoft YaHei",sans-serif;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+  & > button:has(> .btn), & > .icon:last-child button { width: 58px; }
+  @media (max-width: 1050px) {
+    gap: 1px;
+    padding-inline: 4px;
+    & > button, & > .icon button { width: 37px; }
+    & > button:has(> .btn), & > .icon:last-child button { width: 50px; }
+  }
+  @media (max-width: 800px) {
+    & > button:has(> .icon), & > .icon:first-child button { width: 30px; }
+    & > button:has(> .icon)::after, & > .icon:first-child button::after { display: none; }
+  }
+}
+
+:root[data-land=dark]{
+ color-scheme:dark;
+ --color-button-font:#d3c3ff!important;
+ --color-button-font-selected:#efdcff!important;
+ --color-font-label:#bcb6d2!important;
+ --color-primary-font-hover:#dfccff!important;
+ --color-primary-font-active:#e9daff!important;
+ --color-primary-background-hover:#9271eb35!important;
+ --color-primary-background-selected:#9575fa40!important;
+ --color-primary-background-active:#9575fa52!important;
+}
+:root[data-land=light]{color-scheme:light}
+:root[data-land=dark] #root .player-inner button:not(:disabled) svg{color:#d3c6ff}
+:root[data-land=dark] #root .player-inner .music-heart-btn:not(.unloved) svg{color:#c39eff}
+:root[data-land=dark] #root input::placeholder{color:#c4bdd5;opacity:1}
+:root[data-land=dark] #root .aside .list-item:not(.active) {color:#ddd7ef}
+:root[data-land=dark] #root .settings-about{background:linear-gradient(125deg,#252237,#33294e);border-color:#514666;color:#f4f0ff}
+:root[data-land=dark] #root .land-credit,:root[data-land=dark] #root .land-sign span{color:#cbc4df}
+:root[data-land=dark] #root .land-credit button{color:#d5bdff}
+:root[data-land=dark] #root .land-links button:not(:first-child){color:#e1d4ff;background:#473961}
+:root[data-land=dark] #root .land-links button:hover{background:#724ec9;color:white}
+#landImportBtn{display:block;margin:0 10px 4px;padding:10px 14px;border-radius:10px;border:1px solid var(--land-line);background:var(--land-wash);color:var(--color-primary);text-align:left;cursor:pointer;-webkit-app-region:no-drag}
+#landImportBtn:hover{background:var(--color-primary-background-hover)}
+
+.land-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:8px;margin:12px 0;max-width:520px}
+html[data-land] .land-palette button{--swatch:var(--day);display:flex;align-items:center;justify-content:flex-start;gap:9px;cursor:pointer;color:var(--color-font);background:transparent;border:1px solid var(--land-line);border-radius:12px;padding:10px 12px;font-size:14px}
+html[data-land=dark] .land-palette button{--swatch:var(--night)}
+.land-palette button:before{content:"";width:16px;height:16px;flex:none;border-radius:50%;background:var(--swatch)}
+html[data-land] .land-palette button:is(:hover,[aria-pressed=true]){background:color-mix(in srgb,var(--swatch) 10%,transparent);border-color:var(--swatch);color:var(--swatch)}
+.land-palette button[aria-pressed=true]:before{outline:1.5px solid var(--swatch);outline-offset:2px}
+#landPanel .land-palette button{background:transparent;color:var(--color-font)}
+#landPanel .land-palette button:is(:hover,[aria-pressed=true]){background:var(--land-wash);color:var(--swatch)}
+#landPanel button.selected,#landGear:hover,#landPanel>button:hover{background:var(--land-solid);color:white}
+#landPanel input{accent-color:var(--color-primary)}
+#root .aside .nav-item .active,#landGear{background:var(--land-wash)}
+html[data-tone] #root .player-inner .music-heart-btn:not(.unloved) svg{color:var(--color-primary)}

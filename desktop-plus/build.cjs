@@ -2,27 +2,32 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {DatabaseSync}=require('node:sqlite')
 const asar=require('@electron/asar')
 const testing=process.argv.includes('--test-build')
+const quick=!testing&&process.argv.includes('--quick')
 const installed=process.argv.includes('--installed')?require('../release/installer.cjs'):null
-const ref='original/any-reference',base=installed?installed.base:'original/base',out=installed?installed.out:testing?path.resolve('work/check-plus'):'D:/Code/听屿完整版',source=installed?installed.source:'E:/Music/any-listen'
+const ref='original/any-reference',out=installed?installed.out:testing?path.resolve('work/check-plus'):quick?fs.mkdtempSync(path.resolve('work/portable-')):'D:/Code/听屿完整版',source=installed?installed.source:'E:/Music/any-listen'
+const base=installed?installed.base:quick?out+'-source':'original/base'
 const data=out+'/portable/userData/AnyListenDatas',old=process.env.APPDATA+'/any-listen/AnyListenDatas'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s)
 async function build(){
 if(installed){
  installed.prepare(ref)
 }else{
-if(!fs.existsSync(out)){
+if(!fs.existsSync(out+'/resources')){
  fs.mkdirSync(out,{recursive:true})
  for(const name of fs.readdirSync(source)){
   if(/\.exe$/i.test(name)||name==='resources')continue
   fs.cpSync(source+'/'+name,out+'/'+name,{recursive:true})
  }
- fs.mkdirSync(out+'/resources')
- fs.copyFileSync(source+'/any-listen.exe',out+'/听屿.exe')
- execFileSync('node_modules/rcedit/bin/rcedit-x64.exe',[out+'/听屿.exe','--set-icon','icon.ico'])
+ fs.mkdirSync(out+'/resources',{recursive:true})
 }
+const exe=out+'/听屿音乐.exe'
+fs.copyFileSync(source+'/any-listen.exe',exe)
+const args=[exe,'--set-icon','icon.ico']
+for(const [key,value] of Object.entries({ProductName:'听屿音乐',FileDescription:'听屿音乐',InternalName:'ListenLand',OriginalFilename:'听屿音乐.exe'}))args.push('--set-version-string',key,value)
+execFileSync('node_modules/rcedit/bin/rcedit-x64.exe',args)
 fs.copyFileSync(ref+'/LICENSE',out+'/LICENSE-AnyListen.txt')
 write(out+'/听屿说明.txt','听屿 · ListenLand 个人定制版，基于 lyswhut 与 Any Listen 贡献者的 Any Listen 0.11.0-beta.1 修改。仅限非商业用途，详见 LICENSE-AnyListen.txt。\nhttps://github.com/any-listen/any-listen\n修改内容：听屿外观、菜单管理、独立数据和升级策略。')
-if(!fs.existsSync(data+'/anylisten.data.db')){
+if(!quick&&!fs.existsSync(data+'/anylisten.data.db')){
  fs.mkdirSync(data,{recursive:true})
  const db=new DatabaseSync(old+'/anylisten.data.db',{readOnly:true})
  db.prepare('VACUUM INTO ?').run(data+'/anylisten.data.db');db.close()
@@ -35,10 +40,18 @@ if(!fs.existsSync(data+'/anylisten.data.db')){
 asar.extractAll(source+'/resources/app.asar',base)
 const pkg=JSON.parse(read(base+'/package.json'))
 if(pkg.version!=='0.11.0-beta.1')throw Error('检查上游版本')
-pkg.name=testing?'listenland-test':'listenland-plus';pkg.productName=testing?'听屿验证':'听屿完整版'
+pkg.name=testing?'listenland-test':'listenland-plus';pkg.productName=testing?'听屿验证':'听屿音乐'
 write(base+'/package.json',JSON.stringify(pkg))
 const main=base+'/dist/electron/main.js',view=base+'/dist/view-main/'
-for(const file of ['src/providers.js','src/sources.js','desktop-plus/router.js']){
+require('./about.cjs')(view)
+for(const name of fs.readdirSync(view).filter(n=>/^index[\w-]+\.js$/.test(n))){
+ const bundle=read(view+name)
+ write(view+name,bundle.replaceAll('关于 Any Listen','关于听屿音乐').replaceAll('關於 Any Listen','關於聽嶼音樂').replaceAll('About Any Listen','About ListenLand'))
+}
+require('./icons.cjs').tray(base+'/dist/static/images/tray')
+fs.copyFileSync('src/icon.png',view+'listenland.png')
+write(main,read(main).replaceAll('tipInfo.defaultTip = i18n.t("app_name");','tipInfo.defaultTip = "听屿音乐";'))
+for(const file of ['src/providers.js','src/sources.js','desktop-plus/router.js','desktop-plus/storage.js']){
  fs.copyFileSync(file,path.join(path.dirname(main),path.basename(file)))
 }
 const hook=read(main).match(/return getMusicUrl\$1\(\{\s*musicInfo,\s*isRefresh,\s*quality\s*\}\);/)?.[0]
@@ -53,13 +66,36 @@ write(main,read(main).replace('var DEFAULT_PORT = 19500;', 'var DEFAULT_PORT = 1
 fs.appendFileSync(base+'/dist/electron/view-main.preload.js','\n'+read('desktop-plus/drop.js'))
 const colors=id=>Object.entries(themes.find(t=>t.id===id).config.themeColors).map(([k,v])=>k+':'+v+'!important').join(';')
 const css=read('desktop-plus/land.css')
-write(view+'land.css',css.replaceAll('#landPanel',':is(#landPanel,#landAudio)')+'\n:root[data-land="light"]{'+colors('purple')+'}\n:root[data-land="dark"]{'+colors('black')+'}')
+write(view+'land.css',':root[data-land="light"]{'+colors('purple')+'}\n:root[data-land="dark"]{'+colors('black')+'}\n'+css.replaceAll('#landPanel',':is(#landPanel,#landAudio)'))
 write(view+'land.js',read('desktop-plus/land.js')+';\n'+read('desktop-plus/sources-ui.js'))
 write(view+'index.html',read(view+'index.html').replace('<title>Any Listen</title>','<title>听屿音乐</title>').replace('</head>','<link rel="stylesheet" href="./land.css"><script defer src="./land.js"></script></head>'))
+require('./integrate.cjs')(base,view)
+const finishCss=read('desktop-plus/finish.css').replace(/icon\(([a-z-]+)\)/g,(_,name)=>{
+ const data=fs.readFileSync('node_modules/lucide-static/icons/'+name+'.svg').toString('base64')
+ return 'url("data:image/svg+xml;base64,'+data+'")'
+})
+fs.appendFileSync(view+'land.css','\n'+finishCss+'\n'+read('desktop-plus/music.css'))
+const storageHook='appState.cacheDataPath = `${appState.dataPath}/cache`;'
+if(!read(main).includes(storageHook))throw Error('存储入口不匹配')
+let storageInit='Object.assign(appState,require("./storage")(userDataPath,electron));'
+if(quick||installed){
+ fs.copyFileSync('desktop-plus/migrate.cjs',path.join(path.dirname(main),'migrate.cjs'))
+ storageInit+='\ntry { require("./migrate.cjs")(appState.dataPath,electron.app.getVersion()) } catch(error) { electron.dialog.showErrorBox("听屿音乐 · 数据保护",error.message+"\\n已停止启动，原音乐库保留。"); electron.app.exit(1); throw error }'
+}
+write(main,read(main).replace(storageHook,storageInit))
+fs.appendFileSync(view+'land.js',';\n'+read('desktop-plus/storage-ui.js'))
+if(quick){
+ const entry=read(main).replace('node_path.default.join(node_path.default.dirname(electron.app.getPath("exe")), "/portable")','process.env.LISTENLAND_DATA')
+   .replace("path.join(path.dirname(process.execPath),'portable/userData/","path.join(process.env.LISTENLAND_DATA,'userData/")
+ if(!entry.includes('const portablePath = process.env.LISTENLAND_DATA'))throw Error('便携数据路径未生效')
+ write(main,entry.replace('initSingleInstanceHandle();','electron.app.setPath("userData",require("node:path").join(process.env.LISTENLAND_DATA,"userData"));initSingleInstanceHandle();'))
+}
+require('./cursors.cjs')(base)
 if(installed)installed.patch(base,main)
 const target=out+'/resources/app.asar'
 await asar.createPackage(base,target+'.new')
 fs.renameSync(target+'.new',target)
 if(installed)await installed.pack()
+if(quick)fs.writeFileSync('work/quick-stage.txt',out)
 }
 build().catch(e=>{console.error(e);process.exitCode=1})
