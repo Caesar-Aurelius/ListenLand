@@ -7,7 +7,7 @@ function sprite(shape,accent='',rotate=0){
  <path d="${shape}" stroke="#080808" stroke-opacity=".64" stroke-width="4" fill="#fff"/>
  <path d="${shape}" stroke="white" stroke-width="2.4" fill="white"/>
  <path d="${shape}" fill="url(#ink)"/>${accent}</g></svg>`
- return 'url("data:image/png;base64,'+new Resvg(svg).render().asPng().toString('base64')+'")'
+ return 'url("data:image/png;base64,'+new Resvg(svg,{font:{loadSystemFonts:false}}).render().asPng().toString('base64')+'")'
 }
 const arrow='M4 3L24 16Q25 17 23 17.5L15.5 18.5L10 25Q9 26 8.5 24Z'
 const hand='M10 16V5a2 2 0 0 1 4 0v7q2-3 4 0q3-2 4 1q4-1 4 3v4q0 4-4 8H12L4 17q-1-4 3-3Z'

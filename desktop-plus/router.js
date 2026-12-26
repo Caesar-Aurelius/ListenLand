@@ -77,7 +77,7 @@ function create({manager,lookup,netease,check=audio,local=()=>null,headStart=220
 function init(data,encodePath,ipc,downloads){
  const {json,lookup,netease}=require('./providers')
  const manager=require('./sources')(json,lookup,path.join(data,'listenland-sources.json'))
- const root=process.env.LISTENLAND_MUSIC||'E:/Music/download'
+ const root=process.env.LISTENLAND_MUSIC||(process.platform==='darwin'?path.join(require('electron').app.getPath('music'),'听屿下载'):'E:/Music/download')
  const local=t=>{
   const saved=downloads?.find(t)
   if(saved)return {url:encodePath(saved.file),quality:saved.actual||saved.quality,isFromCache:false}

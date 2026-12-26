@@ -1,15 +1,19 @@
 const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process')
 const {DatabaseSync}=require('node:sqlite')
 const asar=require('@electron/asar')
+const mac=process.argv.includes('--mac')||process.platform==='darwin'&&!process.argv.includes('--installed')?require('./mac.cjs'):null
+if(mac&&process.argv.some(arg=>['--installed','--quick','--test-build'].includes(arg)))throw Error('Mac 构建不支持 Windows 打包参数')
 const testing=process.argv.includes('--test-build')
 const quick=!testing&&process.argv.includes('--quick')
 const installed=process.argv.includes('--installed')?require('../release/installer.cjs'):null
 const ref='original/any-reference',out=installed?installed.out:testing?path.resolve('work/check-plus'):quick?fs.mkdtempSync(path.resolve('work/portable-')):'D:/Code/听屿完整版',source=installed?installed.source:process.env.RUNTIME_DIR||(fs.existsSync('work/runtime/any-listen.exe')?'work/runtime':'E:/Music/any-listen')
-const base=installed?installed.base:quick?out+'-source':'original/base'
+const base=mac?mac.base:installed?installed.base:quick?out+'-source':'original/base'
 const data=out+'/portable/userData/AnyListenDatas',old=process.env.APPDATA+'/any-listen/AnyListenDatas'
 const read=f=>fs.readFileSync(f,'utf8'),write=(f,s)=>fs.writeFileSync(f,s)
 async function build(){
-if(installed){
+if(mac){
+ mac.prepare(ref)
+}else if(installed){
  installed.prepare(ref)
 }else{
 if(!fs.existsSync(out+'/resources')){
@@ -37,14 +41,15 @@ if(!quick&&!fs.existsSync(data+'/anylisten.data.db')){
  fs.cpSync(old+'/extension',data+'/extension',{recursive:true,filter:f=>!f.endsWith('.log')})
 }
 }
-asar.extractAll(source+'/resources/app.asar',base)
+asar.extractAll(mac?mac.archive:source+'/resources/app.asar',base)
 const pkg=JSON.parse(read(base+'/package.json'))
 if(pkg.version!=='0.11.0-beta.1')throw Error('检查上游版本')
 pkg.name=testing?'listenland-test':'listenland-plus';pkg.productName=testing?'听屿验证':'听屿音乐'
 write(base+'/package.json',JSON.stringify(pkg))
 const main=base+'/dist/electron/main.js',view=base+'/dist/view-main/'
+if(mac)mac.renderer(view)
 require('./about.cjs')(view)
-require('./brand.cjs')(base)
+require('./brand.cjs')(base,mac?'macOS':'Windows')
 for(const name of fs.readdirSync(view).filter(n=>/^index[\w-]+\.js$/.test(n))){
  const bundle=read(view+name)
  write(view+name,bundle.replaceAll('关于 Any Listen','关于听屿音乐').replaceAll('關於 Any Listen','關於聽嶼音樂').replaceAll('About Any Listen','About ListenLand'))
@@ -56,9 +61,9 @@ const settingsCode=read(settingsFile)
 const trayStyle=/\{field:`tray\.themeId`,name:`settings\.tray\.theme_id`,type:`radio`,enum:\[[^\]]+\]\},/
 if(!trayStyle.test(settingsCode))throw Error('托盘样式设置入口不匹配')
 write(settingsFile,settingsCode.replace(trayStyle,''))
-fs.copyFileSync('src/icon.png',view+'listenland.png')
+fs.copyFileSync('desktop-plus/icon.png',view+'listenland.png')
 write(main,read(main).replaceAll('tipInfo.defaultTip = i18n.t("app_name");','tipInfo.defaultTip = "听屿音乐";'))
-for(const file of ['src/providers.js','src/sources.js','desktop-plus/router.js','desktop-plus/storage.js']){
+for(const file of ['desktop-plus/providers.js','desktop-plus/sources.js','desktop-plus/router.js','desktop-plus/storage.js']){
  fs.copyFileSync(file,path.join(path.dirname(main),path.basename(file)))
 }
 const hook=read(main).match(/return getMusicUrl\$1\(\{\s*musicInfo,\s*isRefresh,\s*quality\s*\}\);/)?.[0]
@@ -121,9 +126,11 @@ if(quick){
 }
 require('./cursors.cjs')(base)
 if(installed)installed.patch(base,main)
-const target=out+'/resources/app.asar'
+if(mac)mac.patch(view)
+const target=mac?mac.archive:out+'/resources/app.asar'
 await asar.createPackage(base,target+'.new')
 fs.renameSync(target+'.new',target)
+if(mac)mac.sign()
 if(installed)await installed.pack()
 if(quick)fs.writeFileSync('work/quick-stage.txt',out)
 }

@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),{Resvg}=require('@resvg/resvg-js')
 const svg=fs.readFileSync(path.join(__dirname,'mark.svg'),'utf8')
-function png(source,width){return new Resvg(source,{fitTo:{mode:'width',value:width}}).render().asPng()}
+function png(source,width){return new Resvg(source,{font:{loadSystemFonts:false},fitTo:{mode:'width',value:width}}).render().asPng()}
 function ico(source){
  const sizes=[16,20,24,32,40,48,64,96,128,256]
  const header=Buffer.alloc(6+16*sizes.length),images=[]
@@ -25,6 +25,6 @@ function tray(dir){
 }
 if(require.main===module){
  fs.writeFileSync('icon.ico',ico(svg))
- fs.writeFileSync('src/icon.png',png(svg,256))
+ fs.writeFileSync('desktop-plus/icon.png',png(svg,256))
 }
 module.exports={tray}

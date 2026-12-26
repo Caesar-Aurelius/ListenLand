@@ -14,8 +14,8 @@ function wire(electron){
   for(const arg of args){
    if(typeof arg!=='string'||arg.startsWith('-')||!/[.](mp3|flac|m4a|wav|ogg|oga)$/i.test(arg))continue
    const file=path.resolve(cwd,arg)
-   if(!/^[a-z]:[\\/]/i.test(file))continue
-   try{if(fs.statSync(file).isFile())pending.set(file.toLowerCase(),file)}catch{}
+   if(process.platform!=='darwin'&&!/^[a-z]:[\\/]/i.test(file))continue
+   try{if(fs.statSync(file).isFile())pending.set(process.platform==='darwin'?file:file.toLowerCase(),file)}catch{}
   }
   if(!pending.size)return
   clearTimeout(timer)
@@ -27,6 +27,10 @@ function wire(electron){
   send()
  })
  electron.ipcMain.on('land:audio-drop',(e,files)=>{if(trusted(e))add(files,process.cwd())})
+ if(process.platform==='darwin')electron.app.on('open-file',(event,file)=>{
+  event.preventDefault()
+  add([file],process.cwd())
+ })
  electron.app.on('second-instance',(_,argv,cwd)=>add(argv.slice(1),cwd))
  add(process.argv.slice(1),process.cwd())
 }
